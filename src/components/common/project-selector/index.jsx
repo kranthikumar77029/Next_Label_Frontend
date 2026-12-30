@@ -1,7 +1,8 @@
 import { useProjects } from "@/context/ProjectContext";
 import styles from './styles.module.css';
 
-const ProjectSelector = ({ value, onChange }) => {
+const ProjectSelector = ({ value, onChange, label = "Select Your Project",
+  placeholder = "Select Project" }) => {
   const { projects, setSelectedProject } = useProjects();
 
   const handleSelect = (e) => {
@@ -21,7 +22,7 @@ const ProjectSelector = ({ value, onChange }) => {
 
   return (
     <div className={styles.selector}>
-      <label className={styles.label}>Select Your Project</label>
+      <label className={styles.label}>{label}</label>
 
       <select
         className={styles.select}

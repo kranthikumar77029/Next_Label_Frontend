@@ -1,8 +1,10 @@
 import { Button } from '@/components/ui/button';
+import { PageHero } from '@/components/common/page-hero';
 import { Layout } from '@/components/common/layout';
 import { Input } from '@/components/ui/input';
 import { Dropdown } from '@/components/ui/dropdown';
 import { exportapi } from '@/networking/export/exportapi';
+import { ProjectSelector } from "@/components/common/project-selector";
 import { useProjects } from "@/context/ProjectContext";
 import { useProjectImages } from '@/context/ProjectImagesContext';
 import { useState, useEffect } from 'react';
@@ -40,9 +42,9 @@ const Checkbox = ({ label, checked, onChange }) => (
 
 const Export = () => {
 
-  const { selectedProject } = useProjects();
+  const { projects, selectedProject, setSelectedProject } = useProjects();
   const { totalImagesByProject, fetchImagesByProject } = useProjectImages();
-  const [format,setFormat]=useState('');
+  const [format, setFormat] = useState('');
   const [exporting, setExporting] = useState(false);
   const [exportLog, setExportLog] = useState([]);
   const [downloadUrl, setDownloadUrl] = useState(null);
@@ -70,7 +72,7 @@ const Export = () => {
   }, [selectedProject?.id]);
 
   // Image Count
-  
+
   const imageCount = totalImagesByProject[selectedProject?.id] || 0;
 
   // --------------------------
@@ -150,10 +152,10 @@ const Export = () => {
     }
   };
 
-//   if (options.include_annotations && !format) {
-//   alert("Please select annotation export format");
-//   return;
-// }
+  //   if (options.include_annotations && !format) {
+  //   alert("Please select annotation export format");
+  //   return;
+  // }
 
   // --------------------------------------------
   // UI
@@ -161,6 +163,21 @@ const Export = () => {
 
   return (
     <Layout pageTitle="Export Center">
+      <PageHero
+        eyebrow="Vision AI • Delivery"
+        // title="Export Center"
+        description="Configure dataset splits, choose export formats, and download labeled datasets."
+        actions={
+          <div style={{ minWidth: '240px', maxWidth: '340px' }}>
+            <ProjectSelector
+              projects={projects}
+              label="Choose The Project To Export"
+              value={selectedProject}
+              onChange={setSelectedProject}
+            />
+          </div>
+        }
+      />
       <div className={styles.container}>
 
         {/* LEFT PANEL */}
@@ -226,17 +243,17 @@ const Export = () => {
                 setOptions({ ...options, include_classes: e.target.checked })
               }
             /> */}
-          <Dropdown
-            label="Select Format"
-            placeholder="Select format"
-            value={format}
-            options={[
-              { label: "YOLO (.txt)", value: "yolo" },
-              { label: "JSON", value: "coco" },
-            ]}
-            disabled={!options.include_annotations}
-            onChange={(value) => setFormat(value)}
-          />
+            <Dropdown
+              label="Select Format"
+              placeholder="Select format"
+              value={format}
+              options={[
+                { label: "YOLO (.txt)", value: "yolo" },
+                { label: "JSON", value: "coco" },
+              ]}
+              disabled={!options.include_annotations}
+              onChange={(value) => setFormat(value)}
+            />
           </div>
 
 

@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/common/page-hero';
 import { Layout } from '@/components/common/layout';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -6,7 +7,7 @@ import { ProjectCard } from '@/components/projects/project-card';
 import { Modal } from '@/components/common/modal';
 import { Form } from '@/components/common/form';
 import { useToast } from '@/hooks/use-toast';
-import { listClassesApi,createClassApi,updateClassApi,deleteClassApi } from '@/networking/class_manager/classapi';
+import { listClassesApi, createClassApi, updateClassApi, deleteClassApi } from '@/networking/class_manager/classapi';
 import NoDataFound from '@/assets/no-data-found.svg';
 
 import {
@@ -18,12 +19,12 @@ import styles from './styles.module.css';
 import { useProjects } from '@/context/ProjectContext';
 
 const ProjectsHub = () => {
-  const { fetchProjects, projects, setProjects, totalProjects,setTotalProjects} = useProjects();
+  const { fetchProjects, projects, setProjects, totalProjects, setTotalProjects } = useProjects();
   const [showModal, setShowModal] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
-  
+
   // const [loadingClasses, setLoadingClasses] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -41,7 +42,7 @@ const ProjectsHub = () => {
   // const [filter, setFilter] = useState('All');
   const [page, setPage] = useState(1);
   const [totalPages, _setTotalPages] = useState(1);
- 
+
   const { showSuccess, showError } = useToast();
   const stats = [
     { label: 'Total Projects', value: totalProjects, icon: 'fi-rr-folder' },
@@ -65,7 +66,7 @@ const ProjectsHub = () => {
     );
   });
 
- // 🆕 Create Project
+  // 🆕 Create Project
   const handleCreate = async (e) => {
     e.preventDefault();
 
@@ -80,8 +81,8 @@ const ProjectsHub = () => {
         setFormData({ project_title: '', description: '', tags: '' });
       }
     } catch (err) {
-  showError(err?.response?.data?.detail || "Failed to create project");
-}
+      showError(err?.response?.data?.detail || "Failed to create project");
+    }
   };
 
   // 🆕 Edit Project
@@ -91,15 +92,15 @@ const ProjectsHub = () => {
     if (!selectedProject) return;
 
     try {
-     const response= await updateProjectApi(selectedProject.id, formData); // send id + updated data
-      if (response.status===200){
-      showSuccess('Project updated successfully');
-      setProjects((prev) =>
-        prev.map((p) =>
-          p.id === selectedProject.id ? { ...p, ...formData } : p
-        )
-      );
-    }
+      const response = await updateProjectApi(selectedProject.id, formData); // send id + updated data
+      if (response.status === 200) {
+        showSuccess('Project updated successfully');
+        setProjects((prev) =>
+          prev.map((p) =>
+            p.id === selectedProject.id ? { ...p, ...formData } : p
+          )
+        );
+      }
     } catch (err) {
       showError(err?.response?.data?.message || 'Failed to update project');
     }
@@ -117,227 +118,219 @@ const ProjectsHub = () => {
         project_title: selectedProject?.project_title,
       };
       const response = await deleteProjectApi(data);
-        if (response.status===200){
+      if (response.status === 200) {
         setProjects((prev) =>
-      prev.filter((p) => p.id !== selectedProject.id)
-    );
+          prev.filter((p) => p.id !== selectedProject.id)
+        );
         setTotalProjects(prev => Math.max(prev - 1, 0));
-      
-       showSuccess('Project deleted successfully');
-       
-      // fetchProjects();
-      setShowModal(null);
-      setSelectedProject(null);
-  }
+
+        showSuccess('Project deleted successfully');
+
+        // fetchProjects();
+        setShowModal(null);
+        setSelectedProject(null);
+      }
     } catch (error) {
-       showError(error?.response?.data?.detail || "Failed to delete project");
+      showError(error?.response?.data?.detail || "Failed to delete project");
     }
   };
   //fetch Classes
-const fetchClasses = async (projectId) => {
-  console.log("Fetching classes with projectId:", projectId);
+  const fetchClasses = async (projectId) => {
+    console.log("Fetching classes with projectId:", projectId);
 
-  if (!projectId) return;
+    if (!projectId) return;
 
-  try {
-    // Pass projectId directly, NOT inside {}
-    const response = await listClassesApi(projectId);
-    // console.log("Classes API response:", response.data);
-   if (response.status===200){
+    try {
+      // Pass projectId directly, NOT inside {}
+      const response = await listClassesApi(projectId);
+      // console.log("Classes API response:", response.data);
+      if (response.status === 200) {
 
-    setClasses(
-      (response.data || []).map((item) => ({
-        id: item.id,
-        name: item.class_name,
-        color: item.color,
-        project_title: selectedProject?.project_title || "",
-        description: item.description,
-      }))
-    );
-  }
-  } catch (error) {
-    console.error("Fetch classes error:", error);
-    showError(
-      error?.response?.data?.detail ||
-      error?.message ||
-      "Failed to fetch classes"
-    );
-  }
-};
+        setClasses(
+          (response.data || []).map((item) => ({
+            id: item.id,
+            name: item.class_name,
+            color: item.color,
+            project_title: selectedProject?.project_title || "",
+            description: item.description,
+          }))
+        );
+      }
+    } catch (error) {
+      console.error("Fetch classes error:", error);
+      showError(
+        error?.response?.data?.detail ||
+        error?.message ||
+        "Failed to fetch classes"
+      );
+    }
+  };
   //Add Class
   const handleSubmit = async () => {
-  // e.preventDefault();
+    // e.preventDefault();
 
-  const payload = {
-    class_name: formData.name,
-    color: formData.color,
-    project_id: formData.project,
-    project_title: formData.project_title,
-     
-    description: formData.description,
+    const payload = {
+      class_name: formData.name,
+      color: formData.color,
+      project_id: formData.project,
+      project_title: formData.project_title,
+
+      description: formData.description,
+    };
+
+    console.log("Submitting payload:", payload);
+
+    try {
+      const response = await createClassApi(payload);
+      if (response.status === 200) {
+        showSuccess("Class created successfully:", response.data);
+        setClasses((prev) => [...prev, response.data]);
+        await fetchProjects();
+        //   setProjects((prevProjects) =>
+        //   prevProjects.map((project) =>
+        //     project.id === selectedProject.id
+        //       ? {
+        //           ...project,
+        //           classes: [...(project.classes || []), newClass],
+        //         }
+        //       : project
+        //   )
+        // );
+
+        fetchClasses(selectedProject.id);
+
+
+        // Reset form & close modal
+        setFormData({
+          name: "",
+          color: "#06b6d4",
+          description: "",
+          project: "",
+        });
+        setShowModal(false);
+      }
+
+    } catch (error) {
+
+      showError(error.detail);
+
+      showError(
+        error.detail || "Failed to create class"
+      );
+
+    }
+  };
+  //Edit Class
+  const handleEdit = (cls) => {
+    setSelectedClass(cls);
+    setFormData({
+      name: cls.name,
+      color: cls.color,
+      description: cls.description,
+      // project: cls.project,
+    });
+    setShowModal('edit-Class');
   };
 
-  console.log("Submitting payload:", payload);
+  const handleClassEditSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    const response = await createClassApi(payload);
-    if (response.status===200){
-    showSuccess("Class created successfully:", response.data);
-    setClasses((prev) => [...prev, response.data]);
-    await fetchProjects(); 
-  //   setProjects((prevProjects) =>
-  //   prevProjects.map((project) =>
-  //     project.id === selectedProject.id
-  //       ? {
-  //           ...project,
-  //           classes: [...(project.classes || []), newClass],
-  //         }
-  //       : project
-  //   )
-  // );
+    if (!selectedClass) return;
 
-    fetchClasses(selectedProject.id);
+    try {
+      const updates = {
+        new_class_name: formData.name,
+        color: formData.color
+      };
+
+      const response = await updateClassApi({
+        id: selectedClass.id,
+        name: selectedClass.name,
+        updates
+      });
+      if (response.status === 200) {
+        showSuccess("Class updated successfully")
+        // console.log("Class updated successfully:", response.data);
+
+        // Update local state/UI
+        setClasses((prev) =>
+          prev.map((c) =>
+            c.id === selectedClass.id
+              ? { ...c, name: formData.name, color: formData.color, description: formData.description }
+              : c
+          )
+        );
+
+        setShowModal(false);
+        setSelectedClass(null);
+        setFormData({ name: '', color: '#06b6d4', description: '', project: '' });
+      }
+    } catch (error) {
+      showError("Failed to update class:", error?.response?.data || error.message);
+    }
+  };
+
+  //Delete Class
+  const handleDelete = (cls) => {
+    setSelectedClass(cls);
+    setShowModal('delete-Class');
+  };
+
+  const confirmClassDelete = async () => {
+    if (!selectedClass) return;
+
+    try {
+      const response = await deleteClassApi({
+        id: selectedClass.id
+        // OR class_name: selectedClass.name
+      });
+      if (response.status === 200) {
+        showSuccess("Class deleted successfully");
 
 
-    // Reset form & close modal
-    setFormData({
-      name: "",
-      color: "#06b6d4",
-      description: "",
-      project: "",
-    });
-    setShowModal(false);
-  }
-
-  } catch (error) {
-     console.log("failed to create class:",error)
-     showError(error.detail);
-
-     showError(
-      error.detail || "Failed to create class"
-     );
-    
-  }
-};
- //Edit Class
-  const handleEdit = (cls) => {
-     setSelectedClass(cls);
-     setFormData({
-       name: cls.name,
-       color: cls.color,
-       description: cls.description,
-       // project: cls.project,
-     });
-     setShowModal('edit-Class');
-   };
- 
- const handleClassEditSubmit = async (e) => {
-   e.preventDefault();
- 
-   if (!selectedClass) return;
- 
-   try {
-     const updates = {
-       new_class_name: formData.name,
-       color: formData.color
-     };
- 
-     const response = await updateClassApi({
-       id: selectedClass.id,
-       name:selectedClass.name,
-       updates
-     });
-     if (response.status===200){
-     showSuccess("Class updated successfully")
-     // console.log("Class updated successfully:", response.data);
- 
-     // Update local state/UI
-    setClasses((prev) =>
-    prev.map((c) =>
-      c.id === selectedClass.id
-        ? { ...c, name: formData.name, color: formData.color, description: formData.description }
-        : c
-    )
-  );
-     
-     setShowModal(false);
-     setSelectedClass(null);
-     setFormData({ name: '', color: '#06b6d4', description: '', project: '' });
-   }
-   } catch (error) {
-     showError("Failed to update class:", error?.response?.data || error.message);
-   }
- };
-
- //Delete Class
- const handleDelete = (cls) => {
-     setSelectedClass(cls);
-     setShowModal('delete-Class');
-   };
- 
- const confirmClassDelete = async () => {
-   if (!selectedClass) return;
- 
-   try {
-     const response=await deleteClassApi({
-       id: selectedClass.id
-       // OR class_name: selectedClass.name
-     });
-     if (response.status===200){
-     showSuccess("Class deleted successfully");
- 
-   
-     setClasses((prev) =>
-       prev.filter((c) => c.id !== selectedClass.id)
-     );
-     await fetchProjects(); 
-     setShowModal(false);
-     setSelectedClass(null);
-   }
-   } catch (error) {
-     showError(
-       "Failed to delete class:",
-       error?.response?.data || error.message
-     );
-   }
- };
+        setClasses((prev) =>
+          prev.filter((c) => c.id !== selectedClass.id)
+        );
+        await fetchProjects();
+        setShowModal(false);
+        setSelectedClass(null);
+      }
+    } catch (error) {
+      showError(
+        "Failed to delete class:",
+        error?.response?.data || error.message
+      );
+    }
+  };
 
   return (
     <Layout
       pageTitle="Projects Hub"
       showProjectSelector={false}
-      headerActions={
-        <Button
-          icon="fi-rr-plus"
-          onClick={() => {
-            // setSelectedProject(null); // important
-            setFormData({
-              project_title: '',
-              description: '',
-              tags: '',
-            });
-            setShowModal('create');
-          }}
-        >
-          Create New Project
-        </Button>
-      }
+    // headerActions={
+    //   <Button
+    //     icon="fi-rr-plus"
+    //     onClick={() => {
+    //       // setSelectedProject(null); // important
+    //       setFormData({
+    //         project_title: '',
+    //         description: '',
+    //         tags: '',
+    //       });
+    //       setShowModal('create');
+    //     }}
+    //   >
+    //     Create New Project
+    //   </Button>
+    // }
     >
       <div className={styles.container}>
         {/* Workspace Hero Banner */}
-        <section className={styles.heroBanner}>
-          <div className={styles.heroText}>
-            <div className={styles.heroEyebrow}>
-              <span className={styles.heroDot} />
-              <span>Vision AI • Workspace</span>
-            </div>
-            <h2 className={styles.heroTitle}>Projects Hub</h2>
-            <p className={styles.heroSubtitle}>
-              Organize computer vision datasets, manage label classes, and
-              launch annotation workflows from one unified workspace.
-            </p>
-          </div>
-          <div className={styles.heroActions}>
+        <PageHero
+          eyebrow="Vision AI • Project Management"
+          // title="Projects Hub"
+          description="Manage your computer vision projects in one place. Organize datasets, configure label classes, and streamline your AI model annotation workflows with ease."
+          actions={
             <Button
               icon="fi-rr-plus"
               onClick={() => {
@@ -351,8 +344,8 @@ const fetchClasses = async (projectId) => {
             >
               Create New Project
             </Button>
-          </div>
-        </section>
+          }
+        />
 
         {/* Connected KPI Overview Strip */}
         <StatsCard stats={stats} />
@@ -394,9 +387,8 @@ const fetchClasses = async (projectId) => {
             <div className={styles.viewToggle} role="group" aria-label="View mode">
               <button
                 type="button"
-                className={`${styles.viewBtn} ${
-                  viewMode === 'grid' ? styles.viewBtnActive : ''
-                }`}
+                className={`${styles.viewBtn} ${viewMode === 'grid' ? styles.viewBtnActive : ''
+                  }`}
                 title="Grid view"
                 aria-label="Grid view"
                 onClick={() => setViewMode('grid')}
@@ -405,9 +397,8 @@ const fetchClasses = async (projectId) => {
               </button>
               <button
                 type="button"
-                className={`${styles.viewBtn} ${
-                  viewMode === 'list' ? styles.viewBtnActive : ''
-                }`}
+                className={`${styles.viewBtn} ${viewMode === 'list' ? styles.viewBtnActive : ''
+                  }`}
                 title="List view"
                 aria-label="List view"
                 onClick={() => setViewMode('list')}
@@ -569,134 +560,134 @@ const fetchClasses = async (projectId) => {
       )}
 
       {/*Class Manager Drawer*/}
-     {showModal === 'classes' && (
-      <Modal
-        title={
-          selectedProject?.title
-            ? `Class Manager — ${selectedProject.title}`
-            : 'Class Manager'
-        }
-        side="right"
-        onClose={() => setShowModal(false)}
-      >
-        <div className={styles.drawerMetaBar}>
-          <span className={styles.drawerCount}>
-            {classes.length} {classes.length === 1 ? 'class' : 'classes'} configured
-          </span>
-        </div>
+      {showModal === 'classes' && (
+        <Modal
+          title={
+            selectedProject?.title
+              ? `Class Manager — ${selectedProject.title}`
+              : 'Class Manager'
+          }
+          side="right"
+          onClose={() => setShowModal(false)}
+        >
+          <div className={styles.drawerMetaBar}>
+            <span className={styles.drawerCount}>
+              {classes.length} {classes.length === 1 ? 'class' : 'classes'} configured
+            </span>
+          </div>
 
-        <div className={styles.classCardList}>
-          {classes.length === 0 && (
-            <div className={styles.drawerEmpty}>
-              <div className={styles.drawerEmptyIcon}>
-                <i className="fi fi-rr-palette" />
-              </div>
-              <p className={styles.drawerEmptyTitle}>No classes yet</p>
-              <p className={styles.drawerEmptySub}>
-                Add a label class below to start annotating this project.
-              </p>
-            </div>
-          )}
-
-          {classes.map((cls) => (
-            <div key={cls.id} className={styles.classRowCard}>
-              <div
-                className={styles.classColorSwatch}
-                style={{ background: cls.color }}
-              />
-              <div className={styles.classRowInfo}>
-                <div className={styles.classRowTop}>
-                  <span className={styles.className}>{cls.name}</span>
-                  <span className={styles.colorHexBadge}>{cls.color}</span>
+          <div className={styles.classCardList}>
+            {classes.length === 0 && (
+              <div className={styles.drawerEmpty}>
+                <div className={styles.drawerEmptyIcon}>
+                  <i className="fi fi-rr-palette" />
                 </div>
-                {cls.description && (
-                  <p className={styles.classRowDesc}>{cls.description}</p>
-                )}
+                <p className={styles.drawerEmptyTitle}>No classes yet</p>
+                <p className={styles.drawerEmptySub}>
+                  Add a label class below to start annotating this project.
+                </p>
               </div>
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.actionButton}
-                  title="Edit class"
-                  onClick={() => handleEdit(cls)}
-                >
-                  <i className="fi fi-rr-edit" />
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.actionButton} ${styles.delete}`}
-                  title="Delete class"
-                  onClick={() => handleDelete(cls)}
-                >
-                  <i className="fi fi-rr-trash" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+            )}
 
-        <div className={styles.modalFooter}>
-          <Button
-            variant="primary"
-            icon="fi-rr-plus"
-            fullWidth
-            onClick={() => {
-              setFormData({
-                name: "",
-                color: "#3157D5",
-                description: "",
-                project: selectedProject.id,
-                project_title: selectedProject.title,
-              });
-              setShowModal('Add class');
-            }}
-          >
-            Add Class
-          </Button>
-        </div>
-      </Modal>
-    )}
-    
-    {/*Add Class Modal*/}
-     {showModal === 'Add class' && (
-          <Modal title="Add New Class" onClose={() => setShowModal(false)}>
-            <Form
-              mode="class"
-              formData={formData}
-              setFormData={setFormData}
-              submitLabel="Add Class"
-              onSubmit={handleSubmit}
-              onCancel={() => setShowModal(false)}
-            />
-          </Modal>
-        )}
-    {/*Edit class Modal*/}
-    {showModal === 'edit-Class' && (
-          <Modal title="Edit Class" onClose={() => setShowModal(false)}>
-            <Form
-              mode="class"
-              formData={formData}
-              setFormData={setFormData}
-              submitLabel="Update Class"
-              onSubmit={handleClassEditSubmit}
-              onCancel={() => setShowModal(false)}
-            />
-          </Modal>
-        )}
-     {/*Delete Class Modal*/}
-       {showModal === 'delete-Class' && (
+            {classes.map((cls) => (
+              <div key={cls.id} className={styles.classRowCard}>
+                <div
+                  className={styles.classColorSwatch}
+                  style={{ background: cls.color }}
+                />
+                <div className={styles.classRowInfo}>
+                  <div className={styles.classRowTop}>
+                    <span className={styles.className}>{cls.name}</span>
+                    <span className={styles.colorHexBadge}>{cls.color}</span>
+                  </div>
+                  {cls.description && (
+                    <p className={styles.classRowDesc}>{cls.description}</p>
+                  )}
+                </div>
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.actionButton}
+                    title="Edit class"
+                    onClick={() => handleEdit(cls)}
+                  >
+                    <i className="fi fi-rr-edit" />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.actionButton} ${styles.delete}`}
+                    title="Delete class"
+                    onClick={() => handleDelete(cls)}
+                  >
+                    <i className="fi fi-rr-trash" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.modalFooter}>
+            <Button
+              variant="primary"
+              icon="fi-rr-plus"
+              fullWidth
+              onClick={() => {
+                setFormData({
+                  name: "",
+                  color: "#3157D5",
+                  description: "",
+                  project: selectedProject.id,
+                  project_title: selectedProject.title,
+                });
+                setShowModal('Add class');
+              }}
+            >
+              Add Class
+            </Button>
+          </div>
+        </Modal>
+      )}
+
+      {/*Add Class Modal*/}
+      {showModal === 'Add class' && (
+        <Modal title="Add New Class" onClose={() => setShowModal(false)}>
+          <Form
+            mode="class"
+            formData={formData}
+            setFormData={setFormData}
+            submitLabel="Add Class"
+            onSubmit={handleSubmit}
+            onCancel={() => setShowModal(false)}
+          />
+        </Modal>
+      )}
+      {/*Edit class Modal*/}
+      {showModal === 'edit-Class' && (
+        <Modal title="Edit Class" onClose={() => setShowModal(false)}>
+          <Form
+            mode="class"
+            formData={formData}
+            setFormData={setFormData}
+            submitLabel="Update Class"
+            onSubmit={handleClassEditSubmit}
+            onCancel={() => setShowModal(false)}
+          />
+        </Modal>
+      )}
+      {/*Delete Class Modal*/}
+      {showModal === 'delete-Class' && (
         <Modal title="Delete Class" onClose={() => setShowModal(false)}>
-         <p className={styles.deleteMessage}>
-             Are you sure you want to delete <strong>{selectedClass?.name}</strong>?
+          <p className={styles.deleteMessage}>
+            Are you sure you want to delete <strong>{selectedClass?.name}</strong>?
           </p>
-         <div className={styles.modalActions}>
-         <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
-         <Button variant="danger" icon="fi-rr-trash" onClick={confirmClassDelete}>
-           Delete Class
-          </Button>
-         </div>
-         </Modal>
-        )}
+          <div className={styles.modalActions}>
+            <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+            <Button variant="danger" icon="fi-rr-trash" onClick={confirmClassDelete}>
+              Delete Class
+            </Button>
+          </div>
+        </Modal>
+      )}
 
     </Layout>
   );

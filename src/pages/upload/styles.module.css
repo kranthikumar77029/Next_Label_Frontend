@@ -1,16 +1,104 @@
 .container {
-  max-width: 1600px;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.uploadZone {
-  background: var(--color-background-secondary);
-  border: 1.5px dashed var(--color-border-strong, var(--color-border));
+/* =========================
+   Page Introduction
+   ========================= */
+.pageIntro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--spacing-2xl);
+  box-shadow: var(--shadow-xs);
+  flex-wrap: wrap;
+}
+
+.introText {
+  max-width: 620px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.introTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-heading, var(--color-text-primary));
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.introSubtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.introStats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.statChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.statChip i {
+  color: var(--color-primary);
+  font-size: 14px;
+}
+
+.statChip strong {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+/* =========================
+   Upload Dropzone
+   ========================= */
+.uploadZone {
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-border-hover);
+  border-radius: var(--radius-xl);
+  padding: 40px 24px;
   text-align: center;
-  margin-bottom: var(--spacing-xl);
-  transition: all var(--transition-base);
-  cursor: pointer;
+  transition: border-color var(--transition-fast),
+    background var(--transition-fast),
+    box-shadow var(--transition-fast);
   box-shadow: var(--shadow-xs);
 }
 
@@ -18,128 +106,323 @@
 .uploadZone.dragActive {
   border-color: var(--color-primary);
   background: var(--color-primary-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.uploadIconBadge {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: var(--radius-xl);
+  background: var(--color-primary-light);
+  border: 1px solid rgba(49, 87, 213, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .uploadIcon {
-  font-size: 64px;
+  font-size: 28px;
   color: var(--color-primary);
-  margin-bottom: var(--spacing-md);
 }
 
 .uploadTitle {
-  font-size: var(--font-size-xl);
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 650;
   color: var(--color-text-primary);
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 6px;
 }
 
 .uploadText {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  margin-bottom: var(--spacing-md);
+  font-size: 13.5px;
+  margin-bottom: 12px;
+}
+
+.formatPills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.formatPill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
 }
 
 .uploadButtons {
   display: flex;
-  gap: var(--spacing-md);
+  gap: 12px;
   justify-content: center;
-  margin-top: var(--spacing-lg);
+  flex-wrap: wrap;
+}
+
+.progressContainer {
+  max-width: 480px;
+  margin: 20px auto 0;
+  text-align: left;
+}
+
+.progressMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
 }
 
 .progressBar {
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
+  background: var(--color-background-tertiary);
+  border-radius: var(--radius-full);
   height: 8px;
   overflow: hidden;
-  margin-top: var(--spacing-md);
 }
 
 .progressFill {
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--color-primary),
-    var(--color-primary-hover)
-  );
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
   transition: width var(--transition-base);
+}
+
+.progressSuccess {
+  background: var(--color-success);
+}
+
+/* =========================
+   Project Assignment & Save Bar
+   ========================= */
+.assignmentBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+  flex-wrap: wrap;
+}
+
+.assignmentInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.assignmentIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.assignmentLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.assignmentProject {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+.assignmentWarning {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-warning);
+}
+
+.assignmentActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.selectionSummary {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* =========================
+   Gallery & Toolbar
+   ========================= */
+.gallerySection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--spacing-lg);
-  padding: var(--spacing-md);
-  background: var(--color-background-secondary);
-  border-radius: var(--radius-md);
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+  flex-wrap: wrap;
 }
 
-.toolbarLeft {
+.searchBox {
   display: flex;
-  gap: var(--spacing-md);
   align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  width: 320px;
+  max-width: 100%;
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  transition: border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.searchBox:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--focus-shadow);
+  color: var(--color-primary);
 }
 
 .searchInput {
-  width: 300px;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-}
-
-.searchInput:focus {
+  border: none;
   outline: none;
-  border-color: var(--color-primary);
+  background: transparent;
+  width: 100%;
+  color: var(--color-text-primary);
+  font-size: 13.5px;
+  box-shadow: none !important;
 }
 
+.clearSearchBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.clearSearchBtn:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-hover);
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   Image Grid & Cards
+   ========================= */
 .imageGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--spacing-md);
+  gap: 16px;
 }
 
 .imageCard {
-  background: var(--color-background-secondary);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  transition: all var(--transition-fast);
-  position: relative;
+  transition: border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
 }
 
 .imageCard:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .imageCard.selected {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-light);
-}
-
-.checkbox {
-  position: absolute;
-  top: var(--spacing-sm);
-  left: var(--spacing-sm);
-  width: 20px;
-  height: 20px;
-  z-index: 10;
-  cursor: pointer;
+  background: var(--color-primary-light);
+  box-shadow: 0 0 0 2px var(--focus-shadow);
 }
 
 .imageWrapper {
+  position: relative;
   width: 100%;
-  height: 180px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface);
+  background: var(--color-background-secondary);
+}
+
+.checkbox {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 18px;
+  height: 18px;
+  z-index: 10;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.deleteCardBtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  z-index: 10;
+  opacity: 0;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.imageCard:hover .deleteCardBtn {
+  opacity: 1;
+}
+
+.deleteCardBtn:hover {
+  background: var(--color-danger-light);
+  border-color: rgba(220, 76, 100, 0.35);
+  color: var(--color-danger);
 }
 
 .image {
@@ -149,37 +432,106 @@
 }
 
 .imageInfo {
-  padding: var(--spacing-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .imageName {
-  font-size: var(--font-size-xs);
+  font-size: 12.5px;
   color: var(--color-text-primary);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.imageSize {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+.imageMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
+.imageSize {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+.backendTag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-info-light);
+  color: var(--color-info);
+}
+
+/* =========================
+   Empty States
+   ========================= */
 .emptyState {
   text-align: center;
-  padding: var(--spacing-2xl);
-  color: var(--color-text-tertiary);
+  padding: 48px 24px;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-xl);
+}
+
+.emptyIconWrapper {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .emptyIcon {
-  font-size: 64px;
-  margin-bottom: var(--spacing-md);
-  color: var(--color-text-tertiary);
+  font-size: 24px;
 }
 
 .emptyTitle {
-  font-size: var(--font-size-xl);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.emptySubtitle {
+  font-size: 13.5px;
   color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-sm);
+}
+
+.emptySearchState {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .pageIntro,
+  .assignmentBar {
+    padding: 18px 20px;
+  }
+
+  .searchBox {
+    width: 100%;
+  }
+
+  .imageGrid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
 }

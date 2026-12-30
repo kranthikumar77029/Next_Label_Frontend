@@ -43,7 +43,7 @@
 
 .label {
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  color: var(--color-heading);
   margin-bottom: var(--spacing-xs);
-  font-weight: 500;
+  font-weight: bold;
 }

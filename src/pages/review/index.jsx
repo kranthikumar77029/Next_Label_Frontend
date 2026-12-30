@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { PageHero } from "@/components/common/page-hero";
 import { Layout } from "@/components/common/layout";
 import { Button } from "@/components/ui/button";
 // import { listMembersApi } from "@/networking/team_dashboard/teamapi";
 // import { listReviewerTasksApi } from "@/networking/review/reviewapi";
 import { reviewImageStatusApi, approveAllImagesApi } from "@/networking/review/reviewapi";
 import { useTeamMembers } from '@/context/TeamMembers';
+import { ProjectSelector } from '@/components/common/project-selector';
 import { useProjects } from '@/context/ProjectContext';
 import { useToast } from '@/hooks/use-toast';
 import { useAnnotationImages } from "@/context/AnnotationImagesContext";
@@ -36,7 +38,7 @@ const Review = () => {
   } = useAnnotationImages();
 
   const { reviewers, annotators } = useTeamMembers();
-  const { selectedProject } = useProjects();
+  const { projects, selectedProject, setSelectedProject } = useProjects();
   const { showSuccess, showError } = useToast();
   // const [members, setMembers] = useState([]);
   // const [selectedStatus, setSelectedStatus] = useState("");
@@ -182,51 +184,62 @@ const Review = () => {
   // const resetZoom = () => setZoom(1);
 
   return (
-    <Layout
-      pageTitle="Reviewer Panel"
-      headerActions={
-        <>
-          <select
-            className={styles.select}
-            value={selectedReviewer}
-            onChange={(e) => setSelectedReviewer(e.target.value)}
-          >
-            <option value="">Select Reviewer</option>
-            {reviewers.map(r => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-          <select
-            className={styles.select}
-            value={selectedAnnotator}
-            onChange={(e) => setSelectedAnnotator(e.target.value)}
-          >
-            <option value="">Select Annotator</option>
-            {annotators.map(a => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className={styles.select}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">All Status</option>
-            <option value="labeled">Labeled</option>
-
-            <option value="pending">Pending</option>
-            <option value="rejected">Rejected</option>
-            <option value="approved">Approved</option>
-          </select>
-        </>
-      }
-    >
+    <Layout pageTitle="Reviewer Panel">
       <div className={styles.container}>
+        <PageHero
+          eyebrow="Vision AI • Quality & Review"
+          // title="Reviewer Panel"
+          description="Review, approve, or reject annotations across reviewers, annotators, and statuses."
+          actions={
+            <>
+              <div style={{ minWidth: '220px', maxWidth: '300px' }}>
+                <ProjectSelector
+                  projects={projects}
+                  label="Choose The Project To Review"
+                  value={selectedProject}
+                  onChange={setSelectedProject}
+                />
+              </div>
+              <select
+                className={styles.select}
+                value={selectedReviewer}
+                onChange={(e) => setSelectedReviewer(e.target.value)}
+              >
+                <option value="">Select Reviewer</option>
+                {reviewers.map(r => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={styles.select}
+                value={selectedAnnotator}
+                onChange={(e) => setSelectedAnnotator(e.target.value)}
+              >
+                <option value="">Select Annotator</option>
+                {annotators.map(a => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className={styles.select}
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
+                <option value="">All Status</option>
+                <option value="labeled">Labeled</option>
+
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+                <option value="approved">Approved</option>
+              </select>
+            </>
+          }
+        />
         {/* ---------- header ---------- */}
         <div className={styles.headerBar}>
           <div className={styles.metaChips}>

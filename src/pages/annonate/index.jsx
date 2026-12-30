@@ -1,6 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/common/layout';
 import { Dropdown } from '@/components/ui/dropdown';
+import { PageHero } from '@/components/common/page-hero';
+
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import {
   saveAnnotationApi,
@@ -15,6 +17,7 @@ import {
   getResizeHandle as getResizeHandleUtil,
 } from '@/utils/annotation';
 import { useProjectImages } from '@/context/ProjectImagesContext';
+import { ProjectSelector } from '@/components/common/project-selector';
 import { useProjects } from '@/context/ProjectContext';
 import { useToast } from '@/hooks/use-toast';
 import { useTeamMembers } from '@/context/TeamMembers';
@@ -1048,19 +1051,30 @@ const Annotate = () => {
   const isLastImage = currentImageIndex === images.length - 1;
 
   return (
-    <Layout
-      pageTitle="Annotation Viewer"
-      headerActions={
-        <div style={{ display: 'flex', gap: 'var(--spacing-md)' }}>
-          <Button
-            variant={drawMode ? 'primary' : 'secondary'}
-            icon="fi-rr-pencil"
-          >
-            {drawMode ? 'Drawing (Shift Held)' : 'Hold Shift to Draw'}
-          </Button>
-        </div>
-      }
-    >
+    <Layout pageTitle="Annotation Viewer">
+      <PageHero
+        eyebrow="Vision AI • Annotation"
+        // title="Annotation Viewer"
+        description="Inspect, draw, and refine bounding box annotations across project images."
+        actions={
+          <>
+            <div style={{ minWidth: '240px', maxWidth: '340px' }}>
+              <ProjectSelector
+                projects={projects}
+                label="Choose The Project To Annotate The Images "
+                value={selectedProject}
+                onChange={setSelectedProject}
+              />
+            </div>
+            <Button
+              variant={drawMode ? 'primary' : 'secondary'}
+              icon="fi-rr-pencil"
+            >
+              {drawMode ? 'Drawing (Shift Held)' : 'Hold Shift to Draw'}
+            </Button>
+          </>
+        }
+      />
       <div className={styles.container}>
         <div className={styles.sidebar}>
           <div className={styles.sidebarSection}>

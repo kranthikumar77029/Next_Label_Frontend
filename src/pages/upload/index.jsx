@@ -1,18 +1,19 @@
 import { useRef, useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
+import { PageHero } from '../../components/common/page-hero';
 import { Layout } from '../../components/common/layout';
-// import { ROUTES } from '../../routes/constants';
 import { uploadImagesApi } from '@/networking/upload/uploadapi';
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from '@/hooks/use-toast';
 import styles from './styles.module.css';
+import { ProjectSelector } from '@/components/common/project-selector';
 import { useProjects } from '@/context/ProjectContext';
 import { useProjectImages } from '@/context/ProjectImagesContext';
+
 const Upload = () => {
-  // const navigate = useNavigate();
   const { projects, selectedProject, setSelectedProject } = useProjects();
-  const { showSuccess, showError,showInfo} = useToast();
- const { uploadedImages: images, setUploadedImages: setImages } = useProjectImages();
+  const { showSuccess, showError, showInfo } = useToast();
+  const { uploadedImages: images, setUploadedImages: setImages } =
+    useProjectImages();
 
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -26,8 +27,6 @@ const Upload = () => {
   const fileInputRef = useRef(null);
   const folderInputRef = useRef(null);
 
-  
-
   // =================================================================================
   // CLEAR ALL IMAGES + RESET EVERYTHING
   // =================================================================================
@@ -37,10 +36,10 @@ const Upload = () => {
     setBackendProgress(0);
     setUploading(false);
     setBackendUploading(false);
-    setSearchQuery("");
+    setSearchQuery('');
 
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    if (folderInputRef.current) folderInputRef.current.value = "";
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (folderInputRef.current) folderInputRef.current.value = '';
   };
 
   // =================================================================================
@@ -69,8 +68,10 @@ const Upload = () => {
     setUploading(true);
     setProgress(0);
 
-    const validFiles = Array.from(files).filter((file) =>
-      file.type.startsWith('image/') || file.name.match(/\.(jpg|jpeg|png)$/i)
+    const validFiles = Array.from(files).filter(
+      (file) =>
+        file.type.startsWith('image/') ||
+        file.name.match(/\.(jpg|jpeg|png)$/i)
     );
 
     if (validFiles.length === 0) {
@@ -106,7 +107,7 @@ const Upload = () => {
             setUploading(false);
             setProgress(0);
 
-            if (fileInputRef.current) fileInputRef.current.value = "";
+            if (fileInputRef.current) fileInputRef.current.value = '';
           }, 400);
         }
       };
@@ -129,13 +130,14 @@ const Upload = () => {
   // =================================================================================
   // FILTER IMAGES
   // =================================================================================
-  const filteredImages = images.filter((img) =>
-    img.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    img.path.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredImages = images.filter(
+    (img) =>
+      img.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      img.path.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   // =================================================================================
-  // SELECTION
+  // SELECTION & DELETION
   // =================================================================================
   const toggleImageSelection = (id) => {
     setImages((prev) =>
@@ -143,6 +145,11 @@ const Upload = () => {
         img.id === id ? { ...img, selected: !img.selected } : img
       )
     );
+  };
+
+  const deleteSingleImage = (e, id) => {
+    e.stopPropagation();
+    setImages((prev) => prev.filter((img) => img.id !== id));
   };
 
   const deleteSelected = () =>
@@ -175,37 +182,33 @@ const Upload = () => {
   // =================================================================================
   const uploadToBackend = async () => {
     if (!selectedProject?.project_title || !selectedProject?.id) {
-      showInfo("Please select a project to Upload Images");
+      showInfo('Please select a project to Upload Images');
       return;
     }
 
     if (selectedImages.length === 0) {
-      showError("No NEW images selected");
+      showError('No NEW images selected');
       return;
     }
 
     const formData = new FormData();
-    formData.append("project_title", selectedProject.project_title);
-    formData.append("project_id", selectedProject.id);
+    formData.append('project_title', selectedProject.project_title);
+    formData.append('project_id', selectedProject.id);
 
     selectedImages.forEach((file) => {
-      formData.append("files", file);
+      formData.append('files', file);
     });
 
     try {
       setBackendUploading(true);
 
       const res = await uploadImagesApi(formData);
-      console.log("Upload success:", res.data);
+      console.log('Upload success:', res.data);
 
-      showSuccess("Images uploaded successfully!");
-
-      
+      showSuccess('Images uploaded successfully!');
       clearImages();
     } catch (err) {
-      showError(
-      err?.response?.data?.message || "Upload failed!"
-    );
+      showError(err?.response?.data?.message || 'Upload failed!');
     } finally {
       setBackendUploading(false);
     }
@@ -214,61 +217,103 @@ const Upload = () => {
   // =================================================================================
   // UI
   // =================================================================================
-
   return (
-    <Layout
-      pageTitle="Upload & Manage Data"
-      projects={projects}
-      onProjectChange={(project) => setSelectedProject(project)}
-      // headerActions={
-      //   <Button
-      //     icon="fi-rr-arrow-right"
-      //     disabled={!images.length}
-      //     onClick={() => navigate(ROUTES.AUTO_LABEL)}
-      //   >
-      //     Next: Auto Labeling
-      //   </Button>
-      // }
-    >
+    <Layout pageTitle="Upload & Manage Data">
       <div className={styles.container}>
+        {/* Page Introduction */}
+        <PageHero
+          eyebrow="Dataset Preparation"
+          // title="Upload & Manage Data"
+          description="Upload, organize, and prepare image datasets for your AI projects."
+          actions={
+            <div className={styles.introStats}>
+              <div className={styles.statChip}>
+                <i className="fi fi-rr-picture" />
+                <span>
+                  <strong>{images.length}</strong> Staged
+                </span>
+              </div>
+              <div className={styles.statChip}>
+                <i className="fi fi-rr-checkbox" />
+                <span>
+                  <strong>{selectedCount}</strong> Selected
+                </span>
+              </div>
+            </div>
+          }
+        />
 
-        {/* Upload Zone */}
-        <div
-          className={`${styles.uploadZone} ${dragActive ? styles.dragActive : ''}`}
+        {/* Image Upload Workspace */}
+        <section
+          className={`${styles.uploadZone} ${dragActive ? styles.dragActive : ''
+            }`}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
         >
-          <i className={`fi fi-rr-cloud-upload ${styles.uploadIcon}`}></i>
-          <h3 className={styles.uploadTitle}>Upload Images</h3>
-          <p className={styles.uploadText}>Drag & drop images or click to browse</p>
-          <p className={styles.uploadText}>Supports JPG, PNG, JPEG</p>
+          <div className={styles.uploadIconBadge}>
+            <i className={`fi fi-rr-cloud-upload ${styles.uploadIcon}`} />
+          </div>
+          <h3 className={styles.uploadTitle}>
+            {dragActive ? 'Drop images here' : 'Drag & drop your dataset images'}
+          </h3>
+          <p className={styles.uploadText}>
+            Select individual image files or an entire folder from your computer.
+          </p>
+          <div className={styles.formatPills}>
+            <span className={styles.formatPill}>JPG</span>
+            <span className={styles.formatPill}>JPEG</span>
+            <span className={styles.formatPill}>PNG</span>
+          </div>
 
           <div className={styles.uploadButtons}>
-            <Button variant="primary" icon="fi-rr-file" onClick={handleFileSelect}>
+            <Button
+              variant="primary"
+              icon="fi-rr-file"
+              onClick={handleFileSelect}
+            >
               Browse Files
             </Button>
-            <Button variant="secondary" icon="fi-rr-folder" onClick={handleFolderSelect}>
+            <Button
+              variant="secondary"
+              icon="fi-rr-folder"
+              onClick={handleFolderSelect}
+            >
               Select Folder
             </Button>
           </div>
 
           {uploading && (
-            <div className={styles.progressBar}>
-              <div className={styles.progressFill} style={{ width: `${progress}%` }} />
+            <div className={styles.progressContainer}>
+              <div className={styles.progressMeta}>
+                <span>Reading files...</span>
+                <span>{progress}%</span>
+              </div>
+              <div className={styles.progressBar}>
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
             </div>
           )}
 
           {backendUploading && (
-            <div className={styles.progressBar}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${backendProgress}%`, background: 'green' }}
-              />
+            <div className={styles.progressContainer}>
+              <div className={styles.progressMeta}>
+                <span>Uploading dataset to project...</span>
+                <span>{backendProgress}%</span>
+              </div>
+              <div className={styles.progressBar}>
+                <div
+                  className={`${styles.progressFill} ${styles.progressSuccess}`}
+                  style={{ width: `${backendProgress}%` }}
+                />
+              </div>
             </div>
           )}
-        </div>
+        </section>
 
         {/* Hidden Inputs */}
         <input
@@ -289,92 +334,172 @@ const Upload = () => {
           directory=""
         />
 
-        {/* Image Toolbar */}
+        {/* Project Assignment & Dataset Saving + Image Gallery */}
         {images.length > 0 && (
           <>
-            <div className={styles.toolbar}>
-              <div className={styles.toolbarLeft}>
-                <input
-                  type="text"
-                  placeholder="Search images..."
-                  className={styles.searchInput}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-
-                <span style={{ fontSize: 'var(--font-size-sm)' }}>
-                  {selectedCount} of {images.length} selected
-                </span>
-              </div>
-
-              <Button
-                variant="outline"
-                icon="fi-rr-disk"
-                disabled={backendUploading}
-                onClick={uploadToBackend}
-              >
-                Save Dataset
-              </Button>
-
-              <div style={{ display: 'flex', gap: '8px' }}>
-                {selectedCount !== images.length && (
-                  <Button size="small" onClick={selectAll}>
-                    Select All
-                  </Button>
-                )}
-                {selectedCount === images.length && (
-                  <Button size="small" onClick={deselectAll}>
-                    Deselect All
-                  </Button>
-                )}
-                {selectedCount > 0 && (
-                  <Button size="small" variant="danger" onClick={deleteSelected}>
-                    Delete ({selectedCount})
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {/* Image Grid */}
-            <div className={styles.imageGrid}>
-              {filteredImages.map((image) => (
-                <div
-                  key={image.id}
-                  className={`${styles.imageCard} ${image.selected ? styles.selected : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    className={styles.checkbox}
-                    checked={image.selected}
-                    onChange={() => toggleImageSelection(image.id)}
-                  />
-
-                  <div className={styles.imageWrapper}>
-                    <img src={image.url} alt={image.name} className={styles.image} />
-                  </div>
-
-                  <div className={styles.imageInfo}>
-                    <div className={styles.imageName}>{image.path}</div>
-                    <div className={styles.imageSize}>{image.size}</div>
-                    {image.isFromBackend && (
-                      <div className={styles.backendTag}>Backend</div>
-                    )}
-                  </div>
+            <section className={styles.assignmentBar}>
+              <div className={styles.assignmentInfo}>
+                <div className={styles.assignmentIcon}>
+                  <i className="fi fi-rr-folder" />
                 </div>
-              ))}
-            </div>
+                <div style={{ minWidth: '240px' }}>
+                  {/* <div className={styles.assignmentLabel}>Target Project</div> */}
+                  <ProjectSelector
+                    projects={projects}
+                    label="Choose Project for Uploading Dataset"
+                    value={selectedProject}
+                    onChange={setSelectedProject}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.assignmentActions}>
+                <span className={styles.selectionSummary}>
+                  {selectedCount === 0
+                    ? 'Select images below to save'
+                    : `${selectedCount} of ${images.length} selected`}
+                </span>
+                <Button
+                  variant="primary"
+                  icon="fi-rr-disk"
+                  disabled={backendUploading}
+                  onClick={uploadToBackend}
+                >
+                  {backendUploading ? 'Saving Dataset...' : 'Save Dataset'}
+                </Button>
+              </div>
+            </section>
+
+            <section className={styles.gallerySection}>
+              <div className={styles.toolbar}>
+                <div className={styles.searchBox}>
+                  <i className="fi fi-rr-search" />
+                  <input
+                    type="text"
+                    placeholder="Search images by name or path..."
+                    className={styles.searchInput}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className={styles.clearSearchBtn}
+                      aria-label="Clear search"
+                      onClick={() => setSearchQuery('')}
+                    >
+                      <i className="fi fi-rr-cross-small" />
+                    </button>
+                  )}
+                </div>
+
+                <div className={styles.toolbarActions}>
+                  {selectedCount !== filteredImages.length &&
+                    filteredImages.length > 0 && (
+                      <Button
+                        size="small"
+                        variant="secondary"
+                        onClick={selectAll}
+                      >
+                        Select All
+                      </Button>
+                    )}
+                  {selectedCount > 0 &&
+                    selectedCount === filteredImages.length && (
+                      <Button
+                        size="small"
+                        variant="secondary"
+                        onClick={deselectAll}
+                      >
+                        Deselect All
+                      </Button>
+                    )}
+                  {selectedCount > 0 && (
+                    <Button
+                      size="small"
+                      variant="danger"
+                      icon="fi-rr-trash"
+                      onClick={deleteSelected}
+                    >
+                      Delete ({selectedCount})
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {filteredImages.length > 0 ? (
+                <div className={styles.imageGrid}>
+                  {filteredImages.map((image) => (
+                    <div
+                      key={image.id}
+                      className={`${styles.imageCard} ${image.selected ? styles.selected : ''
+                        }`}
+                      onClick={() => toggleImageSelection(image.id)}
+                    >
+                      <div className={styles.imageWrapper}>
+                        <input
+                          type="checkbox"
+                          className={styles.checkbox}
+                          checked={image.selected}
+                          onChange={() => toggleImageSelection(image.id)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Select ${image.name}`}
+                        />
+
+                        <button
+                          type="button"
+                          className={styles.deleteCardBtn}
+                          title="Remove image"
+                          aria-label={`Remove ${image.name}`}
+                          onClick={(e) => deleteSingleImage(e, image.id)}
+                        >
+                          <i className="fi fi-rr-trash" />
+                        </button>
+
+                        <img
+                          src={image.url}
+                          alt={image.name}
+                          className={styles.image}
+                        />
+                      </div>
+
+                      <div className={styles.imageInfo}>
+                        <div className={styles.imageName} title={image.path}>
+                          {image.path}
+                        </div>
+                        <div className={styles.imageMetaRow}>
+                          <span className={styles.imageSize}>{image.size}</span>
+                          {image.isFromBackend && (
+                            <span className={styles.backendTag}>Backend</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.emptySearchState}>
+                  <i className="fi fi-rr-search" />
+                  <p>No images match &ldquo;{searchQuery}&rdquo;</p>
+                </div>
+              )}
+            </section>
           </>
         )}
 
         {/* Empty State */}
         {images.length === 0 && !uploading && (
           <div className={styles.emptyState}>
-            <i className={`fi fi-rr-picture ${styles.emptyIcon}`}></i>
-            <div className={styles.emptyTitle}>No images uploaded yet</div>
-            <p>Upload images to start building your dataset</p>
+            <div className={styles.emptyIconWrapper}>
+              <i className={`fi fi-rr-picture ${styles.emptyIcon}`} />
+            </div>
+            <h3 className={styles.emptyTitle}>No images uploaded yet</h3>
+            <p className={styles.emptySubtitle}>
+              Drag and drop images above or click Browse Files to start building
+              your dataset.
+            </p>
           </div>
         )}
-
       </div>
     </Layout>
   );

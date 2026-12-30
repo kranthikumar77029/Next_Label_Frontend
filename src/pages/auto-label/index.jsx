@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { PageHero } from '@/components/common/page-hero';
 import { Layout } from '@/components/common/layout';
 import { ROUTES } from '@/routes/constants';
 import { useState } from 'react';
@@ -59,8 +60,8 @@ const AutoLabel = () => {
 
       showError(
         error?.response?.data?.detail ||
-          error?.message ||
-          'Auto Labelling failed'
+        error?.message ||
+        'Auto Labelling failed'
       );
     }
   };
@@ -71,9 +72,9 @@ const AutoLabel = () => {
       ? formData.classes
       : typeof formData.classes === 'string'
         ? formData.classes
-            .split(',')
-            .map((c) => c.trim())
-            .filter(Boolean)
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean)
         : [];
     const totalSteps = classList.length + 2;
     let step = 0;
@@ -112,29 +113,27 @@ const AutoLabel = () => {
   };
 
   return (
-    <Layout
-      pageTitle="Auto Labeling Studio"
-      searchBox={
-        <div className={styles.searchBox}>
-          <i className="fi-rr-search" />
-          <input
-            type="text"
-            placeholder="Search projects..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </div>
-      }
-      // headerActions={
-      //   <Button icon="fi-rr-arrow-right" onClick={() => navigate(ROUTES.ANNOTATE)}>
-      //     View Annotations
-      //   </Button>
-      // }
-    >
+    <Layout pageTitle="Auto Labeling Studio">
       <div className={styles.container}>
+        <PageHero
+          eyebrow="Vision AI • Annotation"
+          // title="Auto Labeling Studio"
+          description="Select a project to run AI-powered automatic labeling and review model predictions."
+          actions={
+            <div className={styles.searchBox} style={{ marginBottom: 0 }}>
+              <i className="fi-rr-search" />
+              <input
+                type="text"
+                placeholder="Search projects..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
+          }
+        />
         <div className={styles.projectsList}>
           {(filteredProjects || []).map((project) => (
             <LabelCard
