@@ -1,110 +1,197 @@
 .sidebar {
-  width: 280px;
-  height: 100%;
-  background: var(--color-background-secondary);
-  border-right: 1px solid var(--color-border);
+  width: var(--sidebar-width, 268px);
+  height: 100vh;
+  background: var(--sidebar-bg, #FFFFFF);
+  border-right: 1px solid var(--sidebar-border, #E2E8F0);
   display: flex;
   flex-direction: column;
   position: fixed;
   left: 0;
   top: 0;
   z-index: 100;
+  box-shadow: var(--shadow-xs);
+  transition: width var(--transition-base);
 }
 
-.logo {
-  padding: var(--spacing-md);
-  border-bottom: 1px solid var(--color-border);
+.collapsed {
+  width: var(--sidebar-width-collapsed, 76px);
 }
 
-.logoContainer {
+.topBar {
+  height: var(--header-height, 72px);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--spacing-md);
+  justify-content: space-between;
+  padding: 0 var(--spacing-md);
+  border-bottom: 1px solid var(--sidebar-border);
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+.collapsed .topBar {
+  justify-content: center;
+  padding: 0;
+}
+
+.logoInline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .logoImage {
-  max-height: 50px;
-  max-width: 140px;
-  width: auto;
-  height: auto;
+  height: 32px;
+  width: 32px;
   object-fit: contain;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
 }
 
 .logoTextContainer {
-  text-align: center;
-  width: 100%;
+  min-width: 0;
 }
 
 .logoTitle {
-  font-size: var(--font-size-lg);
+  font-size: 15px;
   font-weight: 700;
   color: var(--color-text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  background: linear-gradient(135deg, var(--color-text-primary) 0%, var(--color-primary) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .logoSubtitle {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-  margin-top: var(--spacing-xs);
-  font-weight: 400;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menuToggle {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.menuToggle:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .nav {
   flex: 1;
-  padding: var(--spacing-lg) 0;
+  padding: var(--spacing-md) 10px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navGroupTitle {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--sidebar-text-group);
+  padding: 0 12px 6px;
+  text-transform: uppercase;
+  user-select: none;
 }
 
 .navItem {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   text-decoration: none;
   transition: all var(--transition-fast);
-  border-left: 3px solid transparent;
   font-weight: 500;
   font-size: var(--font-size-sm);
+  position: relative;
+  white-space: nowrap;
 }
 
 .navItem:hover {
-  background: var(--color-surface);
+  background: var(--color-surface-hover);
   color: var(--color-text-primary);
-  border-left-color: var(--color-primary);
 }
 
 .navItem.active {
   background: var(--color-primary-light);
   color: var(--color-primary);
-  border-left-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.navItem.active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-primary);
 }
 
 .navIcon {
-  font-size: var(--font-size-lg);
-  min-width: 24px;
+  font-size: 16px;
+  min-width: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.logoutSection {
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-top: 1px solid var(--color-border);
+.navLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.collapsed .navLabel {
+  display: none;
+}
+
+.collapsed .navItem {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.sidebarFooter {
+  padding: 12px 10px;
+  border-top: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .logoutButton {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: transparent;
+  gap: 12px;
+  padding: 9px 12px;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
@@ -113,74 +200,50 @@
   font-family: var(--font-family);
   cursor: pointer;
   transition: all var(--transition-fast);
+  white-space: nowrap;
 }
 
 .logoutButton:hover {
-  background: var(--color-surface);
-  border-color: var(--color-error);
-  color: var(--color-error);
+  background: var(--color-danger-light);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.collapsed .logoutButton {
+  justify-content: center;
+  padding: 10px 0;
 }
 
 .logoutIcon {
-  font-size: var(--font-size-base);
+  font-size: 16px;
+  min-width: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.footer {
-  padding: var(--spacing-lg);
-  border-top: 1px solid var(--color-border);
-}
-
-.footerText {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-  text-align: center;
-}
-
-/* Logout Modal Styles */
 .modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
   z-index: 1000;
-  animation: fadeIn 0.2s ease-in-out;
-  backdrop-filter: blur(4px);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .modalContent {
-  background: var(--color-background-secondary);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--spacing-2xl);
-  max-width: 450px;
-  width: 90%;
-  animation: slideUp 0.3s ease-out;
-  box-shadow: var(--shadow-lg);
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  padding: var(--spacing-xl);
+  max-width: 420px;
+  width: 92%;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(15, 23, 42, 0.04);
 }
 
 .modalHeader {
@@ -188,20 +251,20 @@
   flex-direction: column;
   align-items: center;
   gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-md);
 }
 
 .modalIcon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: rgba(239, 68, 68, 0.1);
-  border: 2px solid var(--color-error);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger-light);
+  border: 1px solid rgba(220, 38, 38, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-error);
-  font-size: var(--font-size-2xl);
+  color: var(--color-danger);
+  font-size: var(--font-size-xl);
 }
 
 .modalTitle {
@@ -213,76 +276,14 @@
 
 .modalMessage {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   line-height: 1.6;
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-lg);
   text-align: center;
 }
 
 .modalActions {
   display: flex;
-  gap: var(--spacing-md);
-  justify-content: flex-end;
-}
-.themeSection {
-  padding: 4px;
-  border-top: 1px solid var(--color-border-light);
-}
-
-.themeToggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  border-radius: var(--radius-md);
-  transition: var(--transition-fast);
-}
-
-.themeToggle:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-primary);
-}
-
-.themeIcon {
-  font-size: 18px;
-}
-.sidebar {
-  width: 280px;
-  transition: all 0.3s ease;
-}
-
-.collapsed {
-  width: 80px;
-}
-
-/* hide text when collapsed */
-.collapsed span {
-  display: none;
-}
-
-/* center icons */
-.collapsed .navItem {
-  justify-content: center;
-}
-.collapsed .logo {
-  display: none;
-}
-.topBar {
-  height: 60px;
-  display: flex;
-  align-items: center;
-  padding: 0 15px;
-  background: var(--card-bg);
-  border-bottom: 1px solid var(--border);
-}
-
-.menuToggle {
-  font-size: 25px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: aqua;
+  justify-content: flex-end;
 }

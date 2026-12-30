@@ -67,10 +67,14 @@ const AutoLabel = () => {
 
   const simulateProgress = (formData) => {
     const imageCount = totalImagesByProject?.[selectedProject?.id] ?? 0;
-    const classList = formData.classes
-      .split(',')
-      .map((c) => c.trim())
-      .filter(Boolean);
+    const classList = Array.isArray(formData.classes)
+      ? formData.classes
+      : typeof formData.classes === 'string'
+        ? formData.classes
+            .split(',')
+            .map((c) => c.trim())
+            .filter(Boolean)
+        : [];
     const totalSteps = classList.length + 2;
     let step = 0;
 

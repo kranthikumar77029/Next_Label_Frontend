@@ -43,6 +43,7 @@ export const AnnotationImagesProvider = ({ children }) => {
 
   const [boundingBoxes, setBoundingBoxes] = useState([]);
   const [labelPoints, setLabelPoints] = useState([]);
+  const [loadedProjectId, setLoadedProjectId] = useState(null);
 
   /* ---------------- helpers ---------------- */
   const clearCanvasState = () => {
@@ -51,9 +52,14 @@ export const AnnotationImagesProvider = ({ children }) => {
     setBoundingBoxes([]);
     setLabelPoints([]);
     setCurrentImageIndex(0);
+    setImageLoaded(false);
+    setLoadedProjectId(null);
   };
 
   /* ---------------- project sync ---------------- */
+  useEffect(() => {
+    clearCanvasState();
+  }, [selectedProject?.id]);
   useEffect(() => {
     if (!projectId || selectedProject?.id === projectId) return;
 
@@ -95,6 +101,7 @@ export const AnnotationImagesProvider = ({ children }) => {
 
       setCurrentImageIndex(zeroIndex);
       setInputIndex(zeroIndex + 1);
+      setLoadedProjectId(selectedProject.id);
       setSelectedImage(imgs[zeroIndex]);
 
     } catch (err) {
@@ -134,11 +141,11 @@ export const AnnotationImagesProvider = ({ children }) => {
   }, [selectedProject?.id]);
 
   useEffect(() => {
-    if (!selectedImage) return;
+    if (!selectedImage || loadedProjectId !== selectedProject?.id) return;
 
     setBoundingBoxes([]);
     fetchAnnotations(selectedImage);
-  }, [selectedImage?.id, fetchAnnotations]);
+  }, [selectedImage?.id, loadedProjectId, selectedProject?.id, fetchAnnotations]);
 
   /* ---------------- label → box ---------------- */
   const labelToBox = (label, imgWidth, imgHeight) => {
@@ -177,11 +184,11 @@ export const AnnotationImagesProvider = ({ children }) => {
 
   /* ---------------- auto select first image ---------------- */
   useEffect(() => {
-    if (images.length > 0 && !selectedImage) {
+    if (images.length > 0 && !selectedImage && loadedProjectId === selectedProject?.id) {
       setSelectedImage(images[0]);
       setCurrentImageIndex(0);
     }
-  }, [images, selectedImage]);
+  }, [images, selectedImage, loadedProjectId, selectedProject?.id]);
 
   /* ---------------- navigation ---------------- */
   const goToIndex = async (index) => {

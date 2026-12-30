@@ -70,40 +70,40 @@ const ConfVsAreaChart = ({ graphData }) => {
             strokeWidth={2} // thicker line
           />
 
-        <Tooltip
-          cursor={{ stroke: "#8884d8", strokeWidth: 1 }}
-          content={({ active, payload }) => {
-            if (!active || !payload || !payload.length) return null;
+          <Tooltip
+            cursor={{ stroke: "#8884d8", strokeWidth: 1 }}
+            content={({ active, payload }) => {
+              if (!active || !payload || !payload.length) return null;
 
-            const point = payload[0].payload;
+              const point = payload[0].payload;
 
-            console.log("Tooltip Data:", point);
 
-            return (
-              <div
-              style={{
-                  background: "#ffffff",
-                  padding: "10px 12px",
-                  border: "1px solid #ccc",
-                  borderRadius: 6,
-                  fontSize: 12,
-                  color: "#111"   
-                }}
-              >
-                <div><strong>Detection</strong></div>
 
-                <div>
-                  Confidence: <strong>{(point.x * 100).toFixed(1)}%</strong>
+              return (
+                <div
+                  style={{
+                    background: "#ffffff",
+                    padding: "10px 12px",
+                    border: "1px solid #ccc",
+                    borderRadius: 6,
+                    fontSize: 12,
+                    color: "#111"
+                  }}
+                >
+                  <div><strong>Detection</strong></div>
+
+                  <div>
+                    Confidence: <strong>{(point.x * 100).toFixed(1)}%</strong>
+                  </div>
+
+                  <div>
+                    Area: <strong>{point.y.toFixed(2)}%</strong>
+                  </div>
                 </div>
-
-                <div>
-                  Area: <strong>{point.y.toFixed(2)}%</strong>
-                </div>
-              </div>
-            );
-          }}
-        />
-         <Scatter
+              );
+            }}
+          />
+          <Scatter
             data={data}
             fill="#3B82F6"
             shape="circle"

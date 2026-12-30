@@ -118,27 +118,33 @@ const Login = () => {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: "10px",
+    marginTop: "12px",
+    paddingTop: "14px",
+    borderTop: "1px solid var(--color-border)",
+    fontSize: "13.5px",
   }}
 >
-  {/* Left side */}
-  <div style={{ textAlign: "left" }}>
-    <span style={{ fontSize: "15px", color: "#91e4f5ff" }}>
-      New User?
-    </span>
-    <br />
+  <div style={{ textAlign: "left", color: "var(--color-text-secondary)" }}>
+    New user?{" "}
     <Link
       to={ROUTES.REGISTER}
-      style={{ color: "#1393eeff", fontSize: "16px" }}
+      style={{
+        color: "var(--color-primary)",
+        fontWeight: 600,
+        textDecoration: "none",
+      }}
     >
       Sign Up
     </Link>
   </div>
 
-  {/* Right side */}
   <Link
     to={ROUTES.FORGOTPASSWORD}
-    style={{ color: "#f60f0fff", fontSize: "15px" }}
+    style={{
+      color: "var(--color-text-secondary)",
+      fontWeight: 500,
+      textDecoration: "none",
+    }}
   >
     Forgot Password?
   </Link>

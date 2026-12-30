@@ -576,7 +576,7 @@ const Annotate = () => {
       // Box
       ctx.strokeStyle = box.color || classData.color;
       ctx.fillStyle = box.color || classData.color;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 3;
       ctx.setLineDash([]);
 
       if (isMultiSelected) {
@@ -672,7 +672,7 @@ const Annotate = () => {
   const getResizeHandle = (x, y, box) => getResizeHandleUtil(x, y, box);
 
   // -------------------------
-  // Mouse handlers
+  // Mouse handlersf
   // -------------------------
   const handleMouseDown = (e) => {
     if (!imageLoaded) return;
@@ -1102,9 +1102,8 @@ const Annotate = () => {
                 return (
                   <div
                     key={cls.id}
-                    className={`${styles.classItem} ${
-                      isActive ? styles.classItemActive : ''
-                    }`}
+                    className={`${styles.classItem} ${isActive ? styles.classItemActive : ''
+                      }`}
                     onClick={() => setSelectedClassId(cls.id)}
                     style={{ borderLeftColor: cls.color }}
                   >
@@ -1223,7 +1222,7 @@ const Annotate = () => {
           <div className={styles.canvas}>
             <div
               className={styles.canvasWrapper}
-              // data-mode={drawMode ? "draw": selectedBoxes.size > 0 ? "edit": "view"}
+            // data-mode={drawMode ? "draw": selectedBoxes.size > 0 ? "edit": "view"}
             >
               <img
                 ref={imageRef}

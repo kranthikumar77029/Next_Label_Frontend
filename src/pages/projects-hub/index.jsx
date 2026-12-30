@@ -37,6 +37,7 @@ const ProjectsHub = () => {
     // project_title:''
   });
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState('grid');
   // const [filter, setFilter] = useState('All');
   const [page, setPage] = useState(1);
   const [totalPages, _setTotalPages] = useState(1);
@@ -48,6 +49,21 @@ const ProjectsHub = () => {
     { label: 'Active Projects', value: '1', icon: 'fi-rr-chart-line-up' },
     // { label: 'Models Trained', value: '8', icon: 'fi-rr-brain' },
   ];
+
+  const filteredProjects = projects.filter((project) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (project.project_title || '').toLowerCase().includes(q) ||
+      (project.description || '').toLowerCase().includes(q) ||
+      (Array.isArray(project.tags)
+        ? project.tags.join(' ')
+        : project.tags || ''
+      )
+        .toLowerCase()
+        .includes(q)
+    );
+  });
 
  // 🆕 Create Project
   const handleCreate = async (e) => {
@@ -308,38 +324,107 @@ const fetchClasses = async (projectId) => {
       }
     >
       <div className={styles.container}>
-        {/* Stats */}
+        {/* Workspace Hero Banner */}
+        <section className={styles.heroBanner}>
+          <div className={styles.heroText}>
+            <div className={styles.heroEyebrow}>
+              <span className={styles.heroDot} />
+              <span>Vision AI • Workspace</span>
+            </div>
+            <h2 className={styles.heroTitle}>Projects Hub</h2>
+            <p className={styles.heroSubtitle}>
+              Organize computer vision datasets, manage label classes, and
+              launch annotation workflows from one unified workspace.
+            </p>
+          </div>
+          <div className={styles.heroActions}>
+            <Button
+              icon="fi-rr-plus"
+              onClick={() => {
+                setFormData({
+                  project_title: '',
+                  description: '',
+                  tags: '',
+                });
+                setShowModal('create');
+              }}
+            >
+              Create New Project
+            </Button>
+          </div>
+        </section>
+
+        {/* Connected KPI Overview Strip */}
         <StatsCard stats={stats} />
 
-        {/* 🔍 Search + Dropdown Filter */}
-        <div className={styles.topBar}>
-          {/* Search Box */}
-          <div className={styles.searchBox}>
-            <i className="fi-rr-search" />
-            <input
-              type="text"
-              placeholder="Search projects..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
+        {/* Project Workspace Toolbar */}
+        <div className={styles.workspaceHeader}>
+          <div className={styles.workspaceTitleGroup}>
+            <h3 className={styles.workspaceTitle}>All Projects</h3>
+            <span className={styles.countBadge}>
+              {filteredProjects.length}{' '}
+              {filteredProjects.length === 1 ? 'project' : 'projects'}
+            </span>
           </div>
 
-          {/* Dropdown Filter */}
-          {/* <div className={styles.dropdown}>
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              <option value="All">All Projects</option>
-              <option value="Active">Active</option>
-              <option value="In-active">In-active</option>
-            </select>
-          </div> */}
+          <div className={styles.toolbarRight}>
+            <div className={styles.searchBox}>
+              <i className="fi fi-rr-search" />
+              <input
+                type="text"
+                placeholder="Search projects..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+              {search && (
+                <button
+                  type="button"
+                  className={styles.clearSearch}
+                  aria-label="Clear search"
+                  onClick={() => setSearch('')}
+                >
+                  <i className="fi fi-rr-cross-small" />
+                </button>
+              )}
+            </div>
+
+            <div className={styles.viewToggle} role="group" aria-label="View mode">
+              <button
+                type="button"
+                className={`${styles.viewBtn} ${
+                  viewMode === 'grid' ? styles.viewBtnActive : ''
+                }`}
+                title="Grid view"
+                aria-label="Grid view"
+                onClick={() => setViewMode('grid')}
+              >
+                <i className="fi fi-rr-apps" />
+              </button>
+              <button
+                type="button"
+                className={`${styles.viewBtn} ${
+                  viewMode === 'list' ? styles.viewBtnActive : ''
+                }`}
+                title="List view"
+                aria-label="List view"
+                onClick={() => setViewMode('list')}
+              >
+                <i className="fi fi-rr-list" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Projects Grid */}
-        <div className={styles.projectsGrid}>
-          {projects.map((project) => (
+        {/* Projects Grid / List */}
+        <div
+          className={
+            viewMode === 'list' ? styles.projectsList : styles.projectsGrid
+          }
+        >
+          {filteredProjects.map((project) => (
             <ProjectCard
               key={project.id}
               project={{
@@ -349,17 +434,15 @@ const fetchClasses = async (projectId) => {
                 date: project.created_at,
                 tags: project.tags,
                 images: 0,
-                classes: project.classes || [],          
-                classesCount: project.classes?.length || 0, 
-
+                classes: project.classes || [],
+                classesCount: project.classes?.length || 0,
                 status: 'Pending',
-                // accuracy: 'N/A',
               }}
               onViewClasses={(project) => {
-                  setSelectedProject(project);
-                  setShowModal('classes');
-                  fetchClasses(project.id);
-                }}
+                setSelectedProject(project);
+                setShowModal('classes');
+                fetchClasses(project.id);
+              }}
               onEdit={(p) => {
                 setSelectedProject(p);
                 setFormData({
@@ -377,14 +460,21 @@ const fetchClasses = async (projectId) => {
           ))}
 
           {/* Empty state */}
-          {projects.length === 0 && (
+          {filteredProjects.length === 0 && (
             <div className={styles.emptyState}>
               <img
                 src={NoDataFound}
                 alt="No results"
                 className={styles.emptyStateimg}
               />
-              <p>No projects found</p>
+              <h4 className={styles.emptyTitle}>
+                {search ? 'No matching projects' : 'No projects yet'}
+              </h4>
+              <p className={styles.emptySubtitle}>
+                {search
+                  ? `No projects match "${search}". Try a different keyword.`
+                  : 'Create your first computer vision project to get started.'}
+              </p>
             </div>
           )}
         </div>
@@ -414,9 +504,13 @@ const fetchClasses = async (projectId) => {
         )}
       </div>
 
-      {/* Create Project Modal */}
+      {/* Create Project Drawer */}
       {showModal === 'create' && (
-        <Modal title="Create New Project" onClose={() => setShowModal(null)}>
+        <Modal
+          title="Create New Project"
+          side="right"
+          onClose={() => setShowModal(null)}
+        >
           <Form
             formData={formData}
             setFormData={setFormData}
@@ -427,9 +521,13 @@ const fetchClasses = async (projectId) => {
         </Modal>
       )}
 
-      {/* Edit Project Modal */}
+      {/* Edit Project Drawer */}
       {showModal === 'edit' && (
-        <Modal title="Edit Project" onClose={() => setShowModal(null)}>
+        <Modal
+          title="Edit Project"
+          side="right"
+          onClose={() => setShowModal(null)}
+        >
           <Form
             formData={formData}
             setFormData={setFormData}
@@ -443,10 +541,16 @@ const fetchClasses = async (projectId) => {
       {/* Delete Project Modal */}
       {showModal === 'delete' && (
         <Modal title="Delete Project" onClose={() => setShowModal(null)}>
-          <p className={styles.deleteMessage}>
-            Are you sure you want to delete{' '}
-            <strong>{selectedProject?.title}</strong>?
-          </p>
+          <div className={styles.deleteConfirmBody}>
+            <div className={styles.deleteIconWrapper}>
+              <i className="fi fi-rr-triangle-warning" />
+            </div>
+            <p className={styles.deleteMessage}>
+              Are you sure you want to delete{' '}
+              <strong>{selectedProject?.title}</strong>? This action cannot be
+              undone.
+            </p>
+          </div>
           <div className={styles.modalActions}>
             <Button variant="secondary" onClick={() => setShowModal(null)}>
               Cancel
@@ -464,100 +568,91 @@ const fetchClasses = async (projectId) => {
         </Modal>
       )}
 
-      {/*Class Manager*/}
-     {showModal ==='classes' && (
+      {/*Class Manager Drawer*/}
+     {showModal === 'classes' && (
       <Modal
-        title="Classes"
-        side="right" 
+        title={
+          selectedProject?.title
+            ? `Class Manager — ${selectedProject.title}`
+            : 'Class Manager'
+        }
+        side="right"
         onClose={() => setShowModal(false)}
       >
-        <div className={styles.modalTableWrapper}>
-          <table className={styles.table}>
-            <thead>
-              <tr className={styles.tableHeader}>
-                <th className={styles.tableCell}>Class Name</th>
-                <th className={styles.tableCell}>Color</th>
-                {/* <th className={styles.tableCell}>Project</th> */}
-                <th className={styles.tableCell}>Description</th>
-                <th className={styles.tableCell}>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {classes.map((cls) => (
-                <tr key={cls.id} className={styles.tableRow}>
-                  <td className={styles.tableCell}>
-                    <div className={styles.classNameCell}>
-                      <div
-                        className={styles.colorDot}
-                        style={{ background: cls.color }}
-                      />
-                      <span className={styles.className}>{cls.name}</span>
-                    </div>
-                  </td>
-
-                  <td className={styles.tableCell}>
-                    <div
-                      className={styles.colorPreview}
-                      style={{ background: cls.color }}
-                    >
-                      {cls.color}
-                    </div>
-                  </td>
-
-                  {/* <td className={styles.tableCell}>
-                    {cls.project_title}
-                  </td> */}
-
-                  <td className={styles.tableCell}>
-                    {cls.description}
-                  </td>
-
-                  <td className={styles.tableCell}>
-                    <div className={styles.actions}>
-                      <button
-                        type="button"
-                        className={styles.actionButton}
-                        onClick={() => handleEdit(cls)}
-                      >
-                        <i className="fi fi-rr-edit" />
-                      </button>
-
-                      <button
-                      type='button'
-                        className={`${styles.actionButton} ${styles.delete}`}
-                        onClick={() => handleDelete(cls)}
-                      >
-                        <i className="fi fi-rr-trash" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className={styles.drawerMetaBar}>
+          <span className={styles.drawerCount}>
+            {classes.length} {classes.length === 1 ? 'class' : 'classes'} configured
+          </span>
         </div>
-          <div className={styles.modalFooter}>
+
+        <div className={styles.classCardList}>
+          {classes.length === 0 && (
+            <div className={styles.drawerEmpty}>
+              <div className={styles.drawerEmptyIcon}>
+                <i className="fi fi-rr-palette" />
+              </div>
+              <p className={styles.drawerEmptyTitle}>No classes yet</p>
+              <p className={styles.drawerEmptySub}>
+                Add a label class below to start annotating this project.
+              </p>
+            </div>
+          )}
+
+          {classes.map((cls) => (
+            <div key={cls.id} className={styles.classRowCard}>
+              <div
+                className={styles.classColorSwatch}
+                style={{ background: cls.color }}
+              />
+              <div className={styles.classRowInfo}>
+                <div className={styles.classRowTop}>
+                  <span className={styles.className}>{cls.name}</span>
+                  <span className={styles.colorHexBadge}>{cls.color}</span>
+                </div>
+                {cls.description && (
+                  <p className={styles.classRowDesc}>{cls.description}</p>
+                )}
+              </div>
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.actionButton}
+                  title="Edit class"
+                  onClick={() => handleEdit(cls)}
+                >
+                  <i className="fi fi-rr-edit" />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.actionButton} ${styles.delete}`}
+                  title="Delete class"
+                  onClick={() => handleDelete(cls)}
+                >
+                  <i className="fi fi-rr-trash" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.modalFooter}>
           <Button
-              variant="primary"
-              onClick={() => {
-                const data = {
-                  name: "",
-                  color: "#06b6d4",
-                  description: "",
-                  project: selectedProject.id,
-                  project_title: selectedProject.title,
-                };
-
-                console.log("Add Class formData:", data);
-
-                setFormData(data);
-                setShowModal('Add class');
-              }}
-            >
-                Add Class
-              </Button>
-
+            variant="primary"
+            icon="fi-rr-plus"
+            fullWidth
+            onClick={() => {
+              setFormData({
+                name: "",
+                color: "#3157D5",
+                description: "",
+                project: selectedProject.id,
+                project_title: selectedProject.title,
+              });
+              setShowModal('Add class');
+            }}
+          >
+            Add Class
+          </Button>
         </div>
       </Modal>
     )}

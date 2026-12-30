@@ -54,7 +54,7 @@
 
 .activeCell {
   transform: scale(1.35);
-  box-shadow: 0 0 0 2px #2563EB;
+  box-shadow: 0 0 0 2px var(--color-primary);
 }
 
 /* x axis */

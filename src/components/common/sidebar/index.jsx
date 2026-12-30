@@ -4,72 +4,83 @@ import { useAuth } from "@/context/AuthContext.jsx";
 import { snrLogo } from '@/resources/index.jsx';
 import { ROUTES } from '@/routes/constants.js';
 import { Button } from '@/components/ui/button/index.jsx';
-import { useTheme } from '@/provideers/themeprovider';
 import styles from './styles.module.css';
 
 const Sidebar = ({ collapsed, setCollapsed }) => {
 
   const navigate = useNavigate();
-  // const [collapsed, setCollapsed] = useState(false);
-
-  const { theme, toggleTheme } = useTheme();
 
   const { logout } = useAuth();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const navItems = [
-    { path: ROUTES.HOME, icon: 'fi-rr-home', label: 'Projects Hub' },
+  const navGroups = [
     {
-      path: ROUTES.UPLOAD,
-      icon: 'fi-rr-cloud-upload',
-      label: 'Upload & Manage Data',
-    },
-    {
-      path: ROUTES.AUTO_LABEL,
-      icon: 'fi-rr-magic-wand',
-      label: 'Auto Labeling Studio',
-    },
-    {
-      path: ROUTES.ANNOTATE,
-      icon: 'fi-rr-picture',
-      label: 'Annotation Viewer',
+      title: 'WORKSPACE',
+      items: [
+        { path: ROUTES.HOME, icon: 'fi-rr-home', label: 'Projects Hub' },
+        {
+          path: ROUTES.UPLOAD,
+          icon: 'fi-rr-cloud-upload',
+          label: 'Upload & Manage Data',
+        },
+      ],
     },
     {
-      path: ROUTES.ANALYTICS,
-      icon: "fi-rr-stats",
-      label: "Analytics"
-    },
-    // {
-    //   path: ROUTES.COMPAREMODELS,
-    //   icon: "fi-rr-chart-tree",
-    //   label: "Compare Models"
-    // },
-        
-     {
-      path: ROUTES.REVIEW,
-      icon: 'fi-rr-briefcase',
-      label: 'Reviewer Panel',
+      title: 'ANNOTATION',
+      items: [
+        {
+          path: ROUTES.AUTO_LABEL,
+          icon: 'fi-rr-magic-wand',
+          label: 'Auto Labeling Studio',
+        },
+        {
+          path: ROUTES.MANUAL_LABEL,
+          icon: 'fi-rr-edit',
+          label: 'Manual Annotation Studio',
+        },
+        {
+          path: ROUTES.ANNOTATE,
+          icon: 'fi-rr-picture',
+          label: 'Annotation Viewer',
+        },
+      ],
     },
     {
-      path: ROUTES.MANUAL_LABEL,
-      icon: 'fi-rr-edit',
-      label: 'Manual Annotation Studio',
+      title: 'QUALITY & REVIEW',
+      items: [
+        {
+          path: ROUTES.REVIEW,
+          icon: 'fi-rr-briefcase',
+          label: 'Reviewer Panel',
+        },
+        {
+          path: ROUTES.ANALYTICS,
+          icon: 'fi-rr-stats',
+          label: 'Analytics',
+        },
+      ],
     },
-
     {
-      path: ROUTES.TEAM_DASHBOARD,
-      icon: 'fi-rr-users',
-      label: 'Team Dashboard',
+      title: 'TEAM MANAGEMENT',
+      items: [
+        {
+          path: ROUTES.TEAM_DASHBOARD,
+          icon: 'fi-rr-users',
+          label: 'Team Dashboard',
+        },
+        {
+          path: ROUTES.ACTIVITY,
+          icon: 'fi-rr-bell',
+          label: 'Activity Tracking',
+        },
+      ],
     },
-   
     {
-      path: ROUTES.ACTIVITY,
-      icon: 'fi-rr-bell',
-      label: 'Activity Tracking',
+      title: 'DELIVERY',
+      items: [
+        { path: ROUTES.EXPORT, icon: 'fi-rr-download', label: 'Export Center' },
+      ],
     },
-
-    
-  { path: ROUTES.EXPORT, icon: 'fi-rr-download', label: 'Export Center' },
   ];
 
   const handleLogout = () => {
@@ -79,70 +90,64 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   };
 
   return (
-
-    
-   <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""}`}>
-
+    <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""}`}>
       <div className={styles.topBar}>
-      <button
-        className={styles.menuToggle}
-        onClick={() => setCollapsed(prev => !prev)}
-      >
-    <i className={`fi ${collapsed ? "fi-rr-angle-double-left" : "fi-rr-angle-double-right"}`}></i>
-
-    </button>
-    </div>
-
-      <div className={styles.logo}>
-        <div className={styles.logoContainer}>
-          <img src={snrLogo} alt="SNR Logo" className={styles.logoImage} />
-          <div className={styles.logoTextContainer}>
-            <div className={styles.logoTitle}>SemiLabel Studio </div>
-            <div className={styles.logoSubtitle}>
-              Intelligent Annotation Platform
+        {!collapsed && (
+          <div className={styles.logoInline}>
+            <img src={snrLogo} alt="SNR Logo" className={styles.logoImage} />
+            <div className={styles.logoTextContainer}>
+              <div className={styles.logoTitle}>Vision AI</div>
+              <div className={styles.logoSubtitle}>
+                Enterprise Annotation
+              </div>
             </div>
           </div>
-        </div>
+        )}
+        <button
+          className={styles.menuToggle}
+          onClick={() => setCollapsed((prev) => !prev)}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          <i
+            className={`fi ${
+              collapsed ? "fi-rr-angle-double-right" : "fi-rr-angle-double-left"
+            }`}
+          ></i>
+        </button>
       </div>
 
-      <nav className={styles.nav}>
-        {navItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.active : ''}`
-            }
-          >
-            <i className={`fi ${item.icon} ${styles.navIcon}`}></i>
-            <span>{item.label}</span>
-          </NavLink>
+      <nav className={styles.nav} aria-label="Main navigation">
+        {navGroups.map((group) => (
+          <div key={group.title} className={styles.navGroup}>
+            {!collapsed && (
+              <div className={styles.navGroupTitle}>{group.title}</div>
+            )}
+            {group.items.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                title={collapsed ? item.label : undefined}
+                className={({ isActive }) =>
+                  `${styles.navItem} ${isActive ? styles.active : ''}`
+                }
+              >
+                <i className={`fi ${item.icon} ${styles.navIcon}`}></i>
+                <span className={styles.navLabel}>{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
-    
-      <div className={styles.themeSection}>
-          <button
-            className={styles.themeToggle}
-            onClick={toggleTheme}
-            title="Toggle theme"
-          >
-            <i
-              className={`fi ${
-                theme === "dark" ? "fi-rr-sun" : "fi-rr-moon"
-              } ${styles.themeIcon}`}
-            ></i>
-            <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
-          </button>
-        </div>
 
-        <div className={styles.logoutSection}>
-
+      <div className={styles.sidebarFooter}>
         <button
           className={styles.logoutButton}
           onClick={() => setShowLogoutModal(true)}
+          title={collapsed ? "Logout" : undefined}
         >
           <i className={`fi fi-rr-sign-out-alt ${styles.logoutIcon}`}></i>
-          <span>Logout</span>
+          <span className={styles.navLabel}>Logout</span>
         </button>
       </div>
 

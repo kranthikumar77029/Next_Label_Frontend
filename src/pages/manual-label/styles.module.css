@@ -1,33 +1,44 @@
- .container {
-  max-width: 1200px;
+.container {
+  max-width: 1400px;
 }
+
 .projectsList {
   display: grid;
-  grid-template-columns: repeat(3, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: var(--spacing-lg);
 }
+
 .emptyState {
   grid-column: 1 / -1;
   text-align: center;
   margin-top: 40px;
- 
 }
 
 .emptyStateimg {
-  width: 500px;
-  margin-bottom: 10px;
+  max-width: 380px;
+  width: 100%;
+  margin-bottom: 12px;
+  opacity: 0.9;
 }
+
 .searchBox {
   display: flex;
   align-items: center;
-  border: 2px solid var(--border-color);
-  padding: 10px 16px;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
   background-color: var(--bg-input);
   gap: 10px;
-  width: 280px;
-  color: var(--text-color);
-  margin-bottom: 10px;
+  width: 300px;
+  max-width: 100%;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.searchBox:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--focus-shadow);
 }
 
 .searchBox input {
@@ -35,6 +46,6 @@
   outline: none;
   background: transparent;
   width: 100%;
-  font-size: 14px;
-  color: var(--text-color);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
 }

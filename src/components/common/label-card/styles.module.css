@@ -49,7 +49,7 @@
 }
 
 .readMore {
-  color: #2563eb;
+  color: var(--color-primary);
   cursor: pointer;
   font-weight: 500;
 }

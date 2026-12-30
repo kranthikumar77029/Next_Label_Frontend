@@ -3,7 +3,7 @@ import { Layout } from "@/components/common/layout";
 import { Button } from "@/components/ui/button";
 // import { listMembersApi } from "@/networking/team_dashboard/teamapi";
 // import { listReviewerTasksApi } from "@/networking/review/reviewapi";
-import { reviewImageStatusApi,approveAllImagesApi } from "@/networking/review/reviewapi";
+import { reviewImageStatusApi, approveAllImagesApi } from "@/networking/review/reviewapi";
 import { useTeamMembers } from '@/context/TeamMembers';
 import { useProjects } from '@/context/ProjectContext';
 import { useToast } from '@/hooks/use-toast';
@@ -35,102 +35,101 @@ const Review = () => {
     handleIndexChange
   } = useAnnotationImages();
 
-  const {reviewers,annotators} =useTeamMembers();
-    const { selectedProject} = useProjects();
- console.log("annotator",selectedAnnotator);
- const { showSuccess, showError } = useToast();
+  const { reviewers, annotators } = useTeamMembers();
+  const { selectedProject } = useProjects();
+  const { showSuccess, showError } = useToast();
   // const [members, setMembers] = useState([]);
   // const [selectedStatus, setSelectedStatus] = useState("");
   const [zoom, _setZoom] = useState(1);
-  console.log("nmn",selectedProject);
-  
-const handleReviewAction = async (action) => {
-  if (!selectedImage || !selectedReviewer) return;
 
-  try {
-    const comment =
-      action === "reject"
-        ? prompt("Enter rejection reason") || ""
-        : "";
 
-    await reviewImageStatusApi({
-      project_id: selectedProject.id,
-      image_id: selectedImage.id,
-      reviewer_id: selectedReviewer,
-      action: action,
-      comment: comment
-    });
+  const handleReviewAction = async (action) => {
+    if (!selectedImage || !selectedReviewer) return;
 
-    // update UI instantly
-    setSelectedImage(prev => ({
-      ...prev,
-      status: action,
-      rejection_comment: comment
-    }));
+    try {
+      const comment =
+        action === "reject"
+          ? prompt("Enter rejection reason") || ""
+          : "";
 
-  } catch (err) {
-    console.error("Review failed", err);
-  }
-};
-const handleApproveAll = async () => {
-  if (!selectedReviewer || !selectedProject?.id) return;
+      await reviewImageStatusApi({
+        project_id: selectedProject.id,
+        image_id: selectedImage.id,
+        reviewer_id: selectedReviewer,
+        action: action,
+        comment: comment
+      });
 
-  try {
-    await approveAllImagesApi({
-      project_id: selectedProject.id,
-      reviewer_id: selectedReviewer
-    });
+      // update UI instantly
+      setSelectedImage(prev => ({
+        ...prev,
+        status: action,
+        rejection_comment: comment
+      }));
 
-    showSuccess("All images approved successfully");
+    } catch (err) {
+      console.error("Review failed", err);
+    }
+  };
+  const handleApproveAll = async () => {
+    if (!selectedReviewer || !selectedProject?.id) return;
 
-    // Optional: update UI locally
-    setSelectedImage(prev => ({
-      ...prev,
-      status: "approved"
-    }));
+    try {
+      await approveAllImagesApi({
+        project_id: selectedProject.id,
+        reviewer_id: selectedReviewer
+      });
 
-  } catch (error) {
-    showError(error.detail);
-  }
-};
+      showSuccess("All images approved successfully");
 
-// const fetchReviewerTasks = async () => {
-//   if (!selectedReviewer || !selectedProject?.id || !selectedAnnotator) return;
+      // Optional: update UI locally
+      setSelectedImage(prev => ({
+        ...prev,
+        status: "approved"
+      }));
 
-//   try {
-//     const res = await listReviewerTasksApi(
-//       selectedReviewer,
-//       selectedProject.id,
-//       status || "all",
-//       selectedAnnotator
-//     );
+    } catch (error) {
+      showError(error.detail);
+    }
+  };
 
-//     const imagesData = res?.data?.images ?? [];
+  // const fetchReviewerTasks = async () => {
+  //   if (!selectedReviewer || !selectedProject?.id || !selectedAnnotator) return;
 
-//     if (imagesData.length) {
-//       setImages(imagesData);
+  //   try {
+  //     const res = await listReviewerTasksApi(
+  //       selectedReviewer,
+  //       selectedProject.id,
+  //       status || "all",
+  //       selectedAnnotator
+  //     );
 
-//       // Reset navigation
-//       setCurrentImageIndex(0);
-//       setInputIndex(1);
+  //     const imagesData = res?.data?.images ?? [];
 
-//       setSelectedImage(imagesData[0]);
-//       setImageLoaded(false);
-//     } else {
-//       // Clear everything if no tasks
-//       setImages([]);
-//       setSelectedImage(null);
-//       setCurrentImageIndex(0);
-//       setInputIndex("");
-//     }
+  //     if (imagesData.length) {
+  //       setImages(imagesData);
 
-//   } catch (error) {
-//     console.error("Failed to load reviewer tasks:", error);
-//   }
-// };
-// useEffect(() => {
-//   fetchReviewerTasks();
-// }, [selectedReviewer, selectedProject?.id, status,selectedAnnotator]);
+  //       // Reset navigation
+  //       setCurrentImageIndex(0);
+  //       setInputIndex(1);
+
+  //       setSelectedImage(imagesData[0]);
+  //       setImageLoaded(false);
+  //     } else {
+  //       // Clear everything if no tasks
+  //       setImages([]);
+  //       setSelectedImage(null);
+  //       setCurrentImageIndex(0);
+  //       setInputIndex("");
+  //     }
+
+  //   } catch (error) {
+  //     console.error("Failed to load reviewer tasks:", error);
+  //   }
+  // };
+  // useEffect(() => {
+  //   fetchReviewerTasks();
+  // }, [selectedReviewer, selectedProject?.id, status,selectedAnnotator]);
   /* ---------------- reviewers ---------------- */
   // const fetchMembers = async () => {
   //   try {
@@ -186,80 +185,79 @@ const handleApproveAll = async () => {
     <Layout
       pageTitle="Reviewer Panel"
       headerActions={
-  <>
-    <select
-      className={styles.select}
-      value={selectedReviewer}
-      onChange={(e) => setSelectedReviewer(e.target.value)}
-    >
-      <option value="">Select Reviewer</option>
-      {reviewers.map(r => (
-        <option key={r.id} value={r.id}>
-          {r.name}
-        </option>
-      ))}
-    </select>
-     <select
-      className={styles.select}
-      value={selectedAnnotator}
-      onChange={(e) => setSelectedAnnotator(e.target.value)}
-    >
-      <option value="">Select Annotator</option>
-      {annotators.map(a => (
-        <option key={a.id} value={a.id}>
-          {a.name}
-        </option>
-      ))}
-    </select>
+        <>
+          <select
+            className={styles.select}
+            value={selectedReviewer}
+            onChange={(e) => setSelectedReviewer(e.target.value)}
+          >
+            <option value="">Select Reviewer</option>
+            {reviewers.map(r => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          <select
+            className={styles.select}
+            value={selectedAnnotator}
+            onChange={(e) => setSelectedAnnotator(e.target.value)}
+          >
+            <option value="">Select Annotator</option>
+            {annotators.map(a => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
 
-    <select
-      className={styles.select}
-      value={status}
-      onChange={(e) => setStatus(e.target.value)}
-    >
-      <option value="">All Status</option>
-      <option value="labeled">Labeled</option>
-      
-      <option value="pending">Pending</option>
-      <option value="rejected">Rejected</option>
-      <option value="approved">Approved</option>
-    </select>
-  </>
-}
+          <select
+            className={styles.select}
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="">All Status</option>
+            <option value="labeled">Labeled</option>
+
+            <option value="pending">Pending</option>
+            <option value="rejected">Rejected</option>
+            <option value="approved">Approved</option>
+          </select>
+        </>
+      }
     >
       <div className={styles.container}>
         {/* ---------- header ---------- */}
         <div className={styles.headerBar}>
-         <div className={styles.metaChips}>
+          <div className={styles.metaChips}>
+            <span className={styles.chip}>
+              <i className="fi fi-rr-picture" /> {selectedImage?.filename}
+            </span>
+
+            {selectedImage?.annotator_name && (
               <span className={styles.chip}>
-                <i className="fi fi-rr-picture" /> {selectedImage?.filename}
+                <i className="fi fi-rr-user" /> {selectedImage.annotator_name}
               </span>
+            )}
 
-              {selectedImage?.annotator_name && (
-                <span className={styles.chip}>
-                  <i className="fi fi-rr-user" /> {selectedImage.annotator_name}
-                </span>
-              )}
-
-              {selectedImage?.status && (
-                <span
-                  className={`${styles.statusChip} ${
-                    styles[selectedImage.status.toLowerCase()] || ""
+            {selectedImage?.status && (
+              <span
+                className={`${styles.statusChip} ${styles[selectedImage.status.toLowerCase()] || ""
                   }`}
-                >
-                  {selectedImage.status.toUpperCase()}
-                </span>
-              )}
-            </div>
+              >
+                {selectedImage.status.toUpperCase()}
+              </span>
+            )}
+          </div>
           <div className={styles.actionsRow}>
-          <Button
-            variant="primary"
-            disabled={!selectedReviewer || images.length === 0}
-            onClick={handleApproveAll}
-          >
-            Approve All
-          </Button>
-        </div>
+            <Button
+              variant="primary"
+              disabled={!selectedReviewer || images.length === 0}
+              onClick={handleApproveAll}
+            >
+              Approve All
+            </Button>
+          </div>
         </div>
 
         {/* ---------- canvas ---------- */}
@@ -289,82 +287,82 @@ const handleApproveAll = async () => {
                 </div> */}
               </div>
 
-               {!imageLoaded && (
-                  <div className={styles.imageLoader}>
+              {!imageLoaded && (
+                <div className={styles.imageLoader}>
                   <i className="fi fi-rr-picture" style={{ fontSize: '48px' }}></i>
                   <p>Loading image...</p>
-                  </div>
-                )}
+                </div>
+              )}
             </div>
           </div>
 
           {/* ---------- navigation ---------- */}
-      <div className={styles.navigation}>
+          <div className={styles.navigation}>
 
-          {selectedImage?.status === "rejected" &&
-            selectedImage?.rejection_comment?.trim() && (
-              <div className={styles.rejectionInline}>
-                {selectedImage.rejection_comment}
-              </div>
-          )}
+            {selectedImage?.status === "rejected" &&
+              selectedImage?.rejection_comment?.trim() && (
+                <div className={styles.rejectionInline}>
+                  {selectedImage.rejection_comment}
+                </div>
+              )}
 
-          {/* CENTER CONTROLS */}
-          <div className={styles.centerNav}>
-            <Button
-              variant="secondary"
-              icon="fi-rr-angle-left"
-              onClick={prev}
-              disabled={currentImageIndex === 0}
-            >
-              Previous
-            </Button>
+            {/* CENTER CONTROLS */}
+            <div className={styles.centerNav}>
+              <Button
+                variant="secondary"
+                icon="fi-rr-angle-left"
+                onClick={prev}
+                disabled={currentImageIndex === 0}
+              >
+                Previous
+              </Button>
 
-            {images.length > 0 && (
-              <div className={styles.imageCounter}>
-                <input
-                  type="number"
-                  min={1}
-                  max={images.length}
-                  value={inputIndex}
-                  onChange={(e) => setInputIndex(e.target.value)}
-                  onBlur={handleIndexChange}
-                  onKeyDown={(e) => e.key === "Enter" && handleIndexChange()}
-                  className={styles.indexInput}
-                />
-                <span> / {images.length}</span>
-              </div>
-            )}
+              {images.length > 0 && (
+                <div className={styles.imageCounter}>
+                  <input
+                    type="number"
+                    min={1}
+                    max={images.length}
+                    value={inputIndex}
+                    onChange={(e) => setInputIndex(e.target.value)}
+                    onBlur={handleIndexChange}
+                    onKeyDown={(e) => e.key === "Enter" && handleIndexChange()}
+                    className={styles.indexInput}
+                  />
+                  <span> / {images.length}</span>
+                </div>
+              )}
 
-            <Button
-              variant="secondary"
-              icon="fi-rr-angle-right"
-              onClick={next}
-              disabled={currentImageIndex === images.length - 1}
-            >
-              Next
-            </Button>
+              <Button
+                variant="secondary"
+                icon="fi-rr-angle-right"
+                onClick={next}
+                disabled={currentImageIndex === images.length - 1}
+              >
+                Next
+              </Button>
+            </div>
+
+            {/* RIGHT BUTTONS */}
+            <div className={styles.reviewActions}>
+              <Button
+                variant="danger"
+                disabled={!selectedReviewer}
+                onClick={() => handleReviewAction("reject")}
+              >
+                Reject
+              </Button>
+
+              <Button
+                variant="primary"
+                disabled={!selectedReviewer}
+                onClick={() => handleReviewAction("approve")}
+              >
+                Approve
+              </Button>
+            </div>
+
           </div>
-
-          {/* RIGHT BUTTONS */}
-          <div className={styles.reviewActions}>
-            <Button
-              variant="danger"
-              disabled={!selectedReviewer}
-              onClick={() => handleReviewAction("reject")}
-            >
-              Reject
-            </Button>
-
-            <Button
-              variant="primary"
-              disabled={!selectedReviewer}
-              onClick={() => handleReviewAction("approve")}
-            >
-              Approve
-            </Button>
-          </div>
-
-        </div>
         </div>
       </div>
     </Layout>

@@ -1,105 +1,231 @@
 .loginContainer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100vh;
+  width: 100%;
+  background: var(--color-background);
+}
+
+.brandPanel {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100vh;
-  width: 100%;
+  padding: 56px 48px;
   overflow: hidden;
+  background: var(--color-primary-light);
+  border-right: 1px solid var(--color-border);
 }
 
-/* Background Image */
 .backgroundImage {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  transform: scale(1.03);
   z-index: 0;
 }
 
 .backgroundOverlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(26, 36, 44, 0.85);
+  inset: 0;
+  background: radial-gradient(
+      circle at 18% 20%,
+      rgba(37, 99, 235, 0.14),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      rgba(99, 102, 241, 0.12),
+      transparent 48%
+    ),
+    linear-gradient(155deg, rgba(245, 247, 251, 0.96), rgba(239, 246, 255, 0.94));
   z-index: 1;
 }
 
-/* Geometric Shapes */
-.geometricShapes {
+.gridPattern {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
+  background-image: linear-gradient(
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at 50% 45%, black 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 45%,
+    black 30%,
+    transparent 80%
+  );
   z-index: 1;
   pointer-events: none;
 }
 
-.shape {
-  position: absolute;
-  animation: floatShape 6s ease-in-out infinite;
-}
-
-@keyframes floatShape {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 0.3;
-  }
-  25% {
-    transform: translate(20px, -20px) rotate(90deg);
-    opacity: 0.5;
-  }
-  50% {
-    transform: translate(-15px, 15px) rotate(180deg);
-    opacity: 0.4;
-  }
-  75% {
-    transform: translate(10px, 10px) rotate(270deg);
-    opacity: 0.5;
-  }
-}
-
-/* Centered Login Panel */
-.loginSection {
+.brandContent {
   position: relative;
   z-index: 2;
+  width: 100%;
+  max-width: 480px;
   display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: var(--color-text-primary);
+}
+
+.brandBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: var(--shadow-xs);
+}
+
+.badgeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.brandHeading {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+}
+
+.brandAccent {
+  color: var(--color-primary);
+}
+
+.brandDescription {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.featureList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.featureItem:hover {
+  transform: translateX(4px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.featureIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-light);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  color: var(--color-primary);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
-  padding: var(--spacing-lg);
-  box-sizing: border-box;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.featureTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+
+.featureDesc {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.brandFooter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.footerSep {
+  color: var(--color-primary);
+}
+
+.loginSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 48px 40px;
+  background: radial-gradient(
+      circle at 80% 10%,
+      rgba(99, 102, 241, 0.06),
+      transparent 40%
+    ),
+    var(--color-background);
 }
 
 .loginPanel {
   position: relative;
-  z-index: 1;
   width: 100%;
-  max-width: 450px;
-  max-height: 90vh;
+  max-width: 440px;
   background: var(--color-surface);
   border-radius: var(--radius-xl);
-  padding: var(--spacing-2xl);
+  padding: 40px 36px 36px;
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.panelAccent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-primary);
 }
 
 .logoSpace {
-  height: 80px;
-  min-height: 80px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -107,8 +233,8 @@
 }
 
 .logoImage {
-  max-height: 60px;
-  max-width: 180px;
+  max-height: 50px;
+  max-width: 160px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -120,14 +246,15 @@
 }
 
 .loginTitle {
-  font-size: var(--font-size-3xl);
+  font-size: 26px;
   font-weight: 700;
   color: var(--color-text-primary);
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
 }
 
 .loginSubtitle {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
@@ -135,122 +262,31 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-  flex: 1;
-  height: auto;
 }
 
-.formGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.label {
-  display: flex;
+.securityNote {
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
-
-.label i {
-  font-size: var(--font-size-base);
-  color: var(--color-primary);
-}
-
-.input {
-  padding: var(--spacing-md);
-  background: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-base);
-  color: var(--color-text-primary);
-  transition: all var(--transition-base);
-  font-family: var(--font-family);
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-light);
-}
-
-.input::placeholder {
+  gap: 6px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 
-.submitButton {
-  width: 100%;
-  margin-top: var(--spacing-sm);
-}
+@media (max-width: 960px) {
+  .loginContainer {
+    grid-template-columns: 1fr;
+  }
 
-/* Responsive Design */
-@media (max-width: 768px) {
+  .brandPanel {
+    display: none;
+  }
+
   .loginSection {
+    min-height: 100vh;
     padding: var(--spacing-md);
   }
 
   .loginPanel {
-    padding: var(--spacing-xl);
-    max-height: 95vh;
-  }
-
-  .logoSpace {
-    height: 60px;
-    min-height: 60px;
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .loginHeader {
-    margin-bottom: var(--spacing-md);
-  }
-
-  .loginForm {
-    gap: var(--spacing-sm);
-  }
-
-  .shape {
-    opacity: 0.2;
+    padding: 32px 24px 28px;
   }
 }
-
-@media (max-height: 700px) {
-  .loginPanel {
-    max-height: 98vh;
-    padding: var(--spacing-lg);
-  }
-
-  .logoSpace {
-    height: 50px;
-    min-height: 50px;
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .loginHeader {
-    margin-bottom: var(--spacing-md);
-  }
-
-  .loginTitle {
-    font-size: var(--font-size-2xl);
-  }
-
-  .loginSubtitle {
-    font-size: var(--font-size-sm);
-  }
-
-  .loginForm {
-    gap: var(--spacing-sm);
-  }
-}
-
-/* Spin animation for loading icon */
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
