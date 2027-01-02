@@ -71,26 +71,27 @@ const ConfVsAreaChart = ({ graphData }) => {
           />
 
           <Tooltip
-            cursor={{ stroke: "#8884d8", strokeWidth: 1 }}
+            cursor={{ stroke: "#3157D5", strokeWidth: 1, strokeDasharray: "4 3" }}
             content={({ active, payload }) => {
               if (!active || !payload || !payload.length) return null;
 
               const point = payload[0].payload;
 
-
-
               return (
                 <div
                   style={{
-                    background: "#ffffff",
-                    padding: "10px 12px",
-                    border: "1px solid #ccc",
-                    borderRadius: 6,
-                    fontSize: 12,
-                    color: "#111"
+                    background: "#FFFFFF",
+                    padding: "10px 14px",
+                    border: "1px solid #E4E9F2",
+                    borderRadius: 10,
+                    boxShadow: "0 10px 24px rgba(23, 37, 84, 0.10), 0 2px 6px rgba(23, 37, 84, 0.05)",
+                    fontSize: 12.5,
+                    color: "#25324B"
                   }}
                 >
-                  <div><strong>Detection</strong></div>
+                  <div style={{ color: "#172554", fontWeight: 600, marginBottom: 4 }}>
+                    Detection
+                  </div>
 
                   <div>
                     Confidence: <strong>{(point.x * 100).toFixed(1)}%</strong>

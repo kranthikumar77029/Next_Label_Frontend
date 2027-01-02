@@ -96,7 +96,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           <div className={styles.logoInline}>
             <img src={snrLogo} alt="SNR Logo" className={styles.logoImage} />
             <div className={styles.logoTextContainer}>
-              <div className={styles.logoTitle}>Vision AI</div>
+              <div className={styles.logoTitle}>Label Sphere</div>
               <div className={styles.logoSubtitle}>
                 Enterprise Annotation
               </div>
@@ -110,9 +110,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <i
-            className={`fi ${
-              collapsed ? "fi-rr-angle-double-right" : "fi-rr-angle-double-left"
-            }`}
+            className={`fi ${collapsed ? "fi-rr-angle-double-right" : "fi-rr-angle-double-left"
+              }`}
           ></i>
         </button>
       </div>

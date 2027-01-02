@@ -58,17 +58,24 @@ function BoxAreaChart({ graphData }) {
         />
 
        <Tooltip
+          cursor={{ stroke: "#3157D5", strokeWidth: 1, strokeDasharray: "4 3" }}
           contentStyle={{
-            background: "transparent",
-            border: "1px solid #374151",
-            borderRadius: 8,
-            fontSize: 12
+            background: "#FFFFFF",
+            border: "1px solid #E4E9F2",
+            borderRadius: 10,
+            padding: "10px 14px",
+            boxShadow: "0 10px 24px rgba(23, 37, 84, 0.10), 0 2px 6px rgba(23, 37, 84, 0.05)",
+            fontSize: 12.5,
+            color: "#25324B"
           }}
           itemStyle={{
-            color: "#ffffff"   // styles formatter text
+            color: "#25324B",
+            fontWeight: 500
           }}
           labelStyle={{
-            color: "#ffffff"   // styles labelFormatter text
+            color: "#172554",
+            fontWeight: 600,
+            marginBottom: 4
           }}
           formatter={(value) => `${value.toLocaleString()} boxes`}
           labelFormatter={(label) => `Area ${label}%`}

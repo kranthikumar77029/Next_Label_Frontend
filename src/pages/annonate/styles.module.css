@@ -1,57 +1,118 @@
-.container {
-  display: flex;
-  gap: var(--spacing-lg);
-  height: calc(100vh - 200px);
-}
-
-.sidebar {
-  width: 260px;
-  background: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-md);
+.page {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
-  overflow-y: auto;
+  gap: 20px;
+  width: 100%;
+  max-width: 1440px;
+  padding-bottom: 28px;
+}
+
+.heroActions {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.selectorWrap {
+  min-width: 240px;
+  max-width: 340px;
+}
+
+/* =========================
+   Main Editor Grid
+   ========================= */
+.container {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 20px;
+  min-height: calc(100vh - 230px);
+  align-items: stretch;
+}
+
+/* =========================
+   Left Inspector Sidebar
+   ========================= */
+.sidebar {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(100vh - 180px);
+}
+
+.sidebarScroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebarSection {
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: var(--spacing-lg);
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .sidebarSection:last-of-type {
   border-bottom: none;
 }
 
-.sidebarTitle {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin-bottom: var(--spacing-md);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.sidebarHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
+.sidebarTitle {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.sectionCount {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.filtersStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Classes List */
 .classSelector {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
 }
 
 .classItem {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
+  gap: 10px;
+  padding: 8px 10px;
   border-radius: var(--radius-md);
-  margin-bottom: 0;
   transition: all var(--transition-fast);
   position: relative;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border-light);
   border-left: 3px solid transparent;
   cursor: pointer;
   width: 100%;
@@ -60,12 +121,12 @@
 
 .classItem:hover {
   background: var(--color-surface-hover);
-  border-color: var(--color-border-light);
+  border-color: var(--color-border);
 }
 
 .classItem.classItemActive {
   background: var(--color-primary-light);
-  border-left-color: currentColor;
+  border-color: rgba(49, 87, 213, 0.22);
 }
 
 .classItem:hover .deleteClassButton {
@@ -73,123 +134,271 @@
 }
 
 .classColor {
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-sm);
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
   flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .className {
   flex: 1;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
+  font-size: 13px;
+  color: var(--color-heading);
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.classCount {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-  font-weight: 600;
-  background: var(--color-background-tertiary);
-  padding: 2px 8px;
+.deleteClassButton {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  opacity: 0;
+  margin-left: auto;
   border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.deleteClassButton:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-light);
+  opacity: 1;
+}
+
+.emptyClasses {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 12px 8px;
+  background: var(--color-background-secondary);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* Image Info */
+.infoList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .infoItem {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--spacing-sm);
-  font-size: var(--font-size-sm);
+  gap: 10px;
+  font-size: 12.5px;
 }
 
 .infoLabel {
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
 }
 
 .infoValue {
-  color: var(--color-text-primary);
-  font-weight: 500;
+  color: var(--color-heading);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
 }
 
+/* Keyboard Shortcuts / Tools */
 .toolInfo {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 7px;
 }
 
-.toolText {
-  font-size: var(--font-size-xs);
+.toolRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
-.toolText strong {
-  color: var(--color-primary);
+.toolRow strong {
+  color: var(--color-text-primary);
   font-weight: 600;
+  white-space: nowrap;
 }
 
+.keyBadge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: var(--color-background-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Multi-select callout */
 .multiSelectInfo {
   background: var(--color-primary-light);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-md);
+  border: 1px solid rgba(49, 87, 213, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: 6px;
   text-align: center;
 }
 
 .multiSelectInfo i {
-  font-size: var(--font-size-xl);
-  margin-bottom: var(--spacing-xs);
+  font-size: 18px;
+  color: var(--color-primary);
 }
 
 .multiSelectInfo span {
-  color: var(--color-text-primary);
+  color: var(--color-heading);
   font-weight: 600;
-  font-size: var(--font-size-sm);
+  font-size: 13px;
 }
 
+.sidebarFooter {
+  padding: 14px 18px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-secondary);
+}
+
+/* =========================
+   Right Canvas Workspace Card
+   ========================= */
 .mainContent {
-  flex: 1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
   min-width: 0;
+  overflow: hidden;
+}
+
+.canvasHeader {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.metaChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  max-width: 280px;
+}
+
+.chip span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip i {
+  color: var(--color-primary);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.modeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--color-secondary-light);
+  color: var(--color-text-secondary);
+}
+
+.modeBadgeActive {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.modeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .canvas {
   flex: 1;
   background: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
-  min-height: 500px;
-}
-
-.imagePickerGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
-  max-height: 60vh;
-  overflow-y: auto;
+  min-height: 480px;
 }
 
 .canvasWrapper {
   width: 100%;
   height: 100%;
+  min-height: 480px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: auto; /* enable scroll when zoomed */
-  background:
-    repeating-conic-gradient(var(--color-surface) 0% 25%, transparent 0% 50%)
-    50% / 20px 20px;
+  overflow: auto;
+  background-image:
+    linear-gradient(45deg, #EEF1F8 25%, transparent 25%),
+    linear-gradient(-45deg, #EEF1F8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #EEF1F8 75%),
+    linear-gradient(-45deg, transparent 75%, #EEF1F8 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 }
 
+.canvasStage {
+  width: 100%;
+  height: 520px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.canvasStage canvas {
+  transform-origin: center center;
+}
 
 .annotationCanvas {
   display: block;
@@ -210,68 +419,136 @@
   display: none;
 }
 
+/* Floating Light Zoom Controls */
+.zoomControls {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+  padding: 5px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(6px);
+}
+
+.zoomControls button {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-heading);
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.zoomControls button:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
 .imageLoader {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   text-align: center;
-  color: var(--color-text-tertiary);
-  z-index: 1;
+  color: var(--color-text-secondary);
+  background: rgba(248, 250, 253, 0.92);
+  z-index: 2;
+  padding: 24px;
 }
 
-.imageLoader i {
-  display: block;
-  margin-bottom: var(--spacing-md);
-  opacity: 0.5;
+.loaderIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
 }
 
+.loaderTitle {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-heading);
+  margin: 0;
+}
+
+.loaderSubtitle {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* =========================
+   Bottom Navigation Bar
+   ========================= */
 .navigation {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-md);
-  background: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  gap: 14px;
+  padding: 14px 20px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  flex-wrap: wrap;
 }
 
 .imageCounter {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  min-width: 120px;
-  text-align: center;
-}
-
-.deleteClassButton {
-  width: 24px;
-  height: 24px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  opacity: 0;
-  margin-left: auto;
-  border-radius: var(--radius-sm);
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: 0 4px;
 }
 
-.deleteClassButton:hover {
-  color: var(--color-error);
+.indexInput {
+  width: 64px;
+  height: 36px;
+  text-align: center;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background-secondary);
+  color: var(--color-heading);
+  font-weight: 600;
+  font-size: 13.5px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.indexInput:focus {
+  border-color: var(--color-primary);
   background: var(--color-surface);
-  transform: scale(1.1);
-  opacity: 1;
+  box-shadow: 0 0 0 3px var(--focus-shadow);
 }
 
+/* =========================
+   Delete Class Modal
+   ========================= */
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.42);
+  background: rgba(15, 23, 42, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -283,182 +560,93 @@
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .modalContent {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--spacing-xl);
-  max-width: 520px;
+  padding: 24px;
+  max-width: 480px;
   width: 92%;
-  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22),
-    0 0 0 1px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
   animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .modalHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .modalTitle {
-  font-size: var(--font-size-xl);
+  font-size: 17px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--color-heading);
+  margin: 0;
 }
 
 .closeButton {
-  background: transparent;
-  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xl);
+  font-size: 13px;
   cursor: pointer;
-  transition: color var(--transition-fast);
-  padding: var(--spacing-xs);
-  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
 }
 
 .closeButton:hover {
-  color: var(--color-text-primary);
-  background: var(--color-surface);
+  background: var(--color-danger-light);
+  border-color: rgba(220, 76, 100, 0.35);
+  color: var(--color-danger);
 }
 
 .deleteMessage {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: 14px;
   line-height: 1.6;
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: 20px;
 }
 
 .deleteMessage strong {
-  color: var(--color-text-primary);
+  color: var(--color-heading);
 }
 
 .modalActions {
   display: flex;
-  gap: var(--spacing-md);
+  gap: 10px;
   justify-content: flex-end;
 }
-/* .imagePickerGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
-  max-height: 60vh;
-  overflow-y: auto;
-} */
 
-.imagePickerItem {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 8px;
-  background: #fff;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
+/* =========================
+   Responsive Breakpoints
+   ========================= */
+@media (max-width: 1024px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
 
-.imagePickerItem:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
-}
+  .sidebar {
+    max-height: none;
+  }
 
-.imageThumbnail {
-  width: 100%;
-  height: 100px;
-  object-fit: cover;
-  border-radius: 6px;
-  background: #f3f4f6;
-}
-
-.imageName {
-  display: block;
-  margin-top: 6px;
-  font-size: 12px;
-  color: #374151;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-
-.imagePickerItem:hover {
-  background: #f9fafb;
-}
-.canvasStage {
-  width: 100%;
-  height: 500px;
-   position: relative;
-  display: inline-block;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  position: relative;
-}
-
-.canvasStage canvas {
-  transform-origin: center center;
-}
-.canvasStage {
-  position: relative;
-}
-
-.zoomControls {
-  position: absolute;
-  top: 50%;
-  right: 14px; 
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 10;
-}
-
-
-.zoomControls button {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: none;
-  background: rgba(0,0,0,0.65);
-  color: white;
-  font-size: 22px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.15s ease;
-}
-
-.zoomControls button:hover {
-  background: rgba(0,0,0,0.9);
-  transform: scale(1.05);
-}
-/* .canvasRow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-} */
-.indexInput {
-  width: 60px;
-  text-align: center;
-  padding: 4px;
+  .canvasStage {
+    height: 440px;
+  }
 }

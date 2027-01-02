@@ -6,7 +6,7 @@ import { Layout } from '@/components/common/layout';
 import { Modal } from '@/components/common/modal';
 import { Form } from '@/components/common/form';
 import { useProjects } from '@/context/ProjectContext';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   createMemberApi, listMembersApi, assignTaskApi,
   listTasksApi, editMemberApi, deleteMemberApi, getAssignedRecordsByPersonApi,
@@ -15,18 +15,34 @@ import {
 import { useProjectImages } from '@/context/ProjectImagesContext';
 import styles from './styles.module.css';
 import { useToast } from '@/hooks/use-toast';
-import { useMemo } from 'react';
-// import { useFormState } from 'react-dom';
 
+const getInitials = (name = "") => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "TM";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+};
 
+const getRoleBadgeClass = (role = "") => {
+  const normalized = String(role).toLowerCase();
+  if (normalized === "annotator") return styles.roleAnnotator;
+  if (normalized === "reviewer") return styles.roleReviewer;
+  if (normalized === "admin") return styles.roleAdmin;
+  return styles.roleDefault;
+};
 
+const getAvatarRoleClass = (role = "") => {
+  const normalized = String(role).toLowerCase();
+  if (normalized === "reviewer") return styles.avatarReviewer;
+  if (normalized === "admin") return styles.avatarAdmin;
+  return "";
+};
 
 const Team = () => {
   const { projects } = useProjects();
   const { assignmentStatsByProject, fetchAssignmentStats } = useProjectImages();
   const [tasksData, setTasksData] = useState([]);
   const [unAssignedData, setUnAssignedData] = useState([]);
-  // const [editedCount,setEditedCount]=useState(null);
   const [_editedTasks, setEditedTasks] = useState([]);
   const [assign, setAssign] = useState({
     project_id: '',
@@ -37,7 +53,6 @@ const Team = () => {
   const stats = assignmentStatsByProject[assign.project_id];
   const noImagesAvailable = !stats || stats.next_start_index === null;
 
-
   const [members, setMembers] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [filters, setFilters] = useState({
@@ -45,6 +60,7 @@ const Team = () => {
     role: "all",
     status: "all",
   });
+  const [expandedMemberIds, setExpandedMemberIds] = useState(() => new Set());
   const { showSuccess, showError } = useToast();
 
   // Form data for editing
@@ -73,19 +89,16 @@ const Team = () => {
     }, 0);
   };
 
+  // Preserve original per-assignment rows (used for filtering and per-assignment actions)
   const tableMembers = useMemo(() => {
-
     const rows = [];
 
     members.forEach(member => {
-
       const memberTasks = assignments.filter(
         a => String(a.member_id) === String(member.id)
       );
 
-      // If no assignment → show unassigned row
       if (memberTasks.length === 0) {
-
         rows.push({
           id: member.id,
           member_id: member.id,
@@ -93,18 +106,13 @@ const Team = () => {
           role: member.role,
           project_title: "Unassigned",
           project_id: null,
+          image_range: null,
           assigned: 0,
           completed: 0,
-          status: "Active"
+          status: member.status ?? "Active"
         });
-
-      }
-
-      // If assignments exist → create row per project
-      else {
-
+      } else {
         memberTasks.forEach(task => {
-
           rows.push({
             id: task.id,
             member_id: member.id,
@@ -112,22 +120,17 @@ const Team = () => {
             role: member.role,
             project_title: task.project_title,
             project_id: task.project_id,
+            image_range: task.image_range ?? null,
             assigned: getRangeCount(task.image_range),
             completed: 0,
-            status: "Active"
+            status: member.status ?? "Active"
           });
-
         });
-
       }
-
     });
 
     return rows;
-
   }, [members, assignments]);
-
-
 
   useEffect(() => {
     if (assign.project_id) {
@@ -135,26 +138,83 @@ const Team = () => {
     }
   }, [assign.project_id]);
 
-  //filters
-  const filteredMembers = tableMembers.filter((m) => {
-    const projectFilter = filters.project?.toLowerCase() ?? "all";
-    const roleFilter = filters.role?.toLowerCase() ?? "all";
-    const statusFilter = filters.status?.toLowerCase() ?? "all";
+  // Apply existing filters to assignment rows
+  const filteredMembers = useMemo(() => {
+    return tableMembers.filter((m) => {
+      const projectFilter = filters.project?.toLowerCase() ?? "all";
+      const roleFilter = filters.role?.toLowerCase() ?? "all";
+      const statusFilter = filters.status?.toLowerCase() ?? "all";
 
-    const projectMatch =
-      projectFilter === "all" ||
-      (m.project_title ?? "").trim().toLowerCase() === projectFilter;
+      const projectMatch =
+        projectFilter === "all" ||
+        (m.project_title ?? "").trim().toLowerCase() === projectFilter;
 
-    const roleMatch =
-      roleFilter === "all" ||
-      (m.role ?? "").trim().toLowerCase() === roleFilter;
+      const roleMatch =
+        roleFilter === "all" ||
+        (m.role ?? "").trim().toLowerCase() === roleFilter;
 
-    const statusMatch =
-      statusFilter === "all" ||
-      (m.status ?? "Active").trim().toLowerCase() === statusFilter;
+      const statusMatch =
+        statusFilter === "all" ||
+        (m.status ?? "Active").trim().toLowerCase() === statusFilter;
 
-    return projectMatch && roleMatch && statusMatch;
-  });
+      return projectMatch && roleMatch && statusMatch;
+    });
+  }, [tableMembers, filters]);
+
+  // Presentation-level grouping: each team member appears once in the main table
+  const groupedMembers = useMemo(() => {
+    const map = new Map();
+
+    filteredMembers.forEach((row) => {
+      const key = String(row.member_id);
+      if (!map.has(key)) {
+        map.set(key, {
+          member_id: row.member_id,
+          name: row.name,
+          role: row.role,
+          status: row.status ?? "Active",
+          assignments: [],
+          projects: [],
+          totalAssignedImages: 0,
+          totalCompletedImages: 0,
+          fallbackRow: null,
+        });
+      }
+
+      const group = map.get(key);
+      if (row.project_id) {
+        group.assignments.push(row);
+        if (row.project_title && !group.projects.includes(row.project_title)) {
+          group.projects.push(row.project_title);
+        }
+        group.totalAssignedImages += Number(row.assigned) || 0;
+        group.totalCompletedImages += Number(row.completed) || 0;
+      } else {
+        group.fallbackRow = row;
+      }
+    });
+
+    return Array.from(map.values());
+  }, [filteredMembers]);
+
+  // Summary metrics derived directly from existing backend state
+  const summaryStats = useMemo(() => {
+    const uniqueProjectIds = new Set(
+      assignments
+        .map((a) => a.project_id)
+        .filter((id) => id !== null && id !== undefined && id !== "")
+    );
+    const activeMembers = members.filter(
+      (m) => (m.status ?? "active").toLowerCase() === "active"
+    ).length;
+
+    return {
+      totalMembers: members.length,
+      totalAssignedProjects: uniqueProjectIds.size,
+      totalAssignments: assignments.length,
+      activeMembers,
+    };
+  }, [members, assignments]);
 
   const projectOptions = [
     "all",
@@ -170,7 +230,25 @@ const Team = () => {
     ...new Set(members.map((m) => m.role).filter(Boolean)),
   ];
 
-  const statuses = ["active", "inactive"];
+  const statuses = ["all", "active", "inactive"];
+
+  const hasActiveFilters =
+    filters.project !== "all" ||
+    filters.role !== "all" ||
+    filters.status !== "all";
+
+  const toggleMemberExpand = (memberId) => {
+    const key = String(memberId);
+    setExpandedMemberIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
 
   // New member
   const [newMember, setNewMember] = useState({
@@ -178,10 +256,7 @@ const Team = () => {
     name: '',
     email: '',
     password: '',
-
   });
-
-
 
   // Add new member
   const addMember = async () => {
@@ -201,7 +276,6 @@ const Team = () => {
 
         const member_id = res.data.member_id;
 
-        // ✅ update members state
         setMembers(prev => [
           ...prev,
           {
@@ -222,13 +296,11 @@ const Team = () => {
     }
   };
 
-  //Fetch Members 
+  // Fetch Members
   const fetchMembers = async () => {
     try {
-
       const res = await listMembersApi();
 
-      // ✅ safely handle backend response
       const membersData =
         res?.data?.data ||
         res?.data?.members ||
@@ -238,12 +310,11 @@ const Team = () => {
       setMembers(Array.isArray(membersData) ? membersData : []);
     } catch (err) {
       console.error("Error fetching members:", err);
-
       setMembers([]);
     }
-
   };
-  //Fetch tasks
+
+  // Fetch tasks
   const fetchTasks = async () => {
     try {
       const res = await listTasksApi();
@@ -266,11 +337,10 @@ const Team = () => {
     }
   };
 
-
   useEffect(() => {
     fetchMembers();
     fetchTasks();
-  }, [])
+  }, []);
 
   // Delete member
   const removeMember = async () => {
@@ -284,16 +354,13 @@ const Team = () => {
       });
 
       if (response.status === 200) {
-        // remove from members
         setMembers(prev =>
           prev.filter(m => m.id !== selected.id)
         );
 
-        // remove only the selected assignment row
         setAssignments(prev =>
           prev.filter(a => a.id !== selected.id)
         );
-
 
         showSuccess("Member Deleted Successfully");
         setShowDelete(false);
@@ -304,7 +371,7 @@ const Team = () => {
     }
   };
 
-  //assignTasks
+  // Assign Tasks
   const applyAssignment = async () => {
     const { project_id, annotator_id, reviewer_id, image_range } = assign;
 
@@ -319,7 +386,6 @@ const Team = () => {
       const assignToMember = async (memberId) => {
         const newCount = getRangeCount(image_range);
 
-        // find assignment for same member + same project
         const existing = latestAssignments.find(
           (task) =>
             String(task.member_id) === String(memberId) &&
@@ -327,7 +393,6 @@ const Team = () => {
         );
 
         if (existing) {
-          // MERGE if same project
           const mergedRange = mergeRanges(existing.image_range, image_range);
 
           await assignTaskApi({
@@ -336,9 +401,7 @@ const Team = () => {
             image_range: mergedRange,
             total_images: getRangeCount(mergedRange),
           });
-
         } else {
-          // CREATE NEW ROW if project is different
           await assignTaskApi({
             project_id,
             member_id: memberId,
@@ -368,11 +431,11 @@ const Team = () => {
         image_range: "",
         max: null,
       });
-
     } catch (err) {
       showError(err?.response?.data?.message || "Task assignment failed");
     }
   };
+
   const mergeRanges = (oldRange, newRange) => {
     const parse = r => {
       const [start, end] = r.split("-").map(Number);
@@ -411,7 +474,6 @@ const Team = () => {
 
     try {
       const assignedRes = await getAssignedRecordsByPersonApi(m.member_id, m.project_id);
-      console.log("fghjk", m.id);
       const assignedImages = assignedRes?.data?.images || [];
       setTasksData(assignedImages);
 
@@ -424,11 +486,11 @@ const Team = () => {
         image_range: assignedImages.length,
         unassigned_count: unassignedImages.length,
       }));
-
     } catch (err) {
       console.error("API Error:", err);
     }
   };
+
   const handleApplyEditCount = async (e) => {
     e.preventDefault();
 
@@ -439,23 +501,14 @@ const Team = () => {
 
     let finalTasks = [];
 
-    // ---------- INCREASE ----------
     if (requested > currentAssigned) {
       const needed = requested - currentAssigned;
-
       const safeCount = Math.min(needed, unAssignedData.length);
       const newImages = unAssignedData.slice(0, safeCount);
-
       finalTasks = [...tasksData, ...newImages];
-    }
-
-    // ---------- DECREASE ----------
-    else if (requested < currentAssigned) {
+    } else if (requested < currentAssigned) {
       finalTasks = tasksData.slice(0, requested);
-    }
-
-    // ---------- SAME ----------
-    else {
+    } else {
       finalTasks = tasksData;
     }
 
@@ -476,80 +529,139 @@ const Team = () => {
       await fetchMembers();
 
       setShowEdit(false);
-
     } catch (err) {
       console.error("API error:", err);
     }
   };
+
+  const totalVisibleAssignments = useMemo(
+    () => groupedMembers.reduce((sum, g) => sum + g.assignments.length, 0),
+    [groupedMembers]
+  );
+
   return (
     <Layout pageTitle="Team Labelling">
       <div className={styles.container}>
-        <PageHero
-          eyebrow="Vision AI • Team Management"
-          // title="Team Dashboard"
-          description="Create team members, assign annotation batches, and manage project roles."
-        />
-        <div className={styles.topRow}>
-          {/* Create Member */}
-          <div className={styles.card}>
-            <div className={styles.cardHeader}>Create Team Member</div>
+        {/* Hero Section */}
+        <div className={styles.heroWrap}>
+          <PageHero
+            eyebrow="Team Workspace"
+            // title="Team Management"
+            description="Create team members, coordinate project assignments, and monitor annotation workload across your Vision AI projects."
+          />
+        </div>
 
-            <div className={styles.formGrid}>
-              {/* NAME */}
+        {/* Summary KPI Cards */}
+        <section className={styles.kpiGrid} aria-label="Team summary metrics">
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Total Team Members</span>
+              <span className={styles.kpiValue}>{summaryStats.totalMembers}</span>
+              <span className={styles.kpiSubtext}>Registered collaborators</span>
+            </div>
+            <div className={`${styles.kpiIcon} ${styles.kpiPrimary}`}>
+              <i className="fi fi-rr-users" />
+            </div>
+          </div>
+
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Assigned Projects</span>
+              <span className={styles.kpiValue}>{summaryStats.totalAssignedProjects}</span>
+              <span className={styles.kpiSubtext}>Projects with active batches</span>
+            </div>
+            <div className={`${styles.kpiIcon} ${styles.kpiAccent}`}>
+              <i className="fi fi-rr-folder" />
+            </div>
+          </div>
+
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Total Assignments</span>
+              <span className={styles.kpiValue}>{summaryStats.totalAssignments}</span>
+              <span className={styles.kpiSubtext}>Individual batch records</span>
+            </div>
+            <div className={`${styles.kpiIcon} ${styles.kpiWarning}`}>
+              <i className="fi fi-rr-list-check" />
+            </div>
+          </div>
+
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiContent}>
+              <span className={styles.kpiLabel}>Active Members</span>
+              <span className={styles.kpiValue}>{summaryStats.activeMembers}</span>
+              <span className={styles.kpiSubtext}>Available for labeling</span>
+            </div>
+            <div className={`${styles.kpiIcon} ${styles.kpiSuccess}`}>
+              <i className="fi fi-rr-user-check" />
+            </div>
+          </div>
+        </section>
+
+        {/* Member Creation & Task Assignment Workspaces */}
+        <div className={styles.topRow}>
+          {/* Create Team Member */}
+          <section className={styles.card}>
+            <div className={styles.cardHeader}>
+              <div className={styles.cardTitleGroup}>
+                <div className={`${styles.cardIconBadge} ${styles.badgeBlue}`}>
+                  <i className="fi fi-rr-user-add" />
+                </div>
+                <div>
+                  <h3 className={styles.cardTitle}>Create Team Member</h3>
+                  <p className={styles.cardSubtitle}>
+                    Add annotators, reviewers, or admins to your workspace.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.formBody}>
               <Input
-                label="Name"
+                label="Member Name"
                 name="name"
-                placeholder="Enter member name"
+                placeholder="Enter full member name"
                 required
                 value={newMember.name}
                 onChange={(e) =>
                   setNewMember({ ...newMember, name: e.target.value })
                 }
               />
-              {/* Email*/}
-              {/* <Input
-                  label="Email"
-                  name="email"
-                  placeholder="Enter Member Email"
+
+              <div className={styles.formRowTwo}>
+                <Input
+                  label="Password"
+                  name="password"
+                  type="password"
+                  placeholder="Set account password"
                   required
-                  value={newMember.email}
+                  value={newMember.password}
                   onChange={(e) =>
-                    setNewMember({ ...newMember, email: e.target.value })
+                    setNewMember({ ...newMember, password: e.target.value })
                   }
-                /> */}
+                />
 
-              {/* PASSWORD */}
-              <Input
-                label="Password"
-                name="password"
-                type="password"
-                placeholder="Set password"
-                required
-                value={newMember.password}
-                onChange={(e) =>
-                  setNewMember({ ...newMember, password: e.target.value })
-                }
-              />
-
-              {/* ROLE */}
-              <Dropdown
-                label="Role"
-                required
-                placeholder="Select Role"
-                value={newMember.role}
-                options={[
-                  { label: "Annotator", value: "Annotator" },
-                  { label: "Reviewer", value: "Reviewer" },
-                  { label: "Admin", value: "Admin" }
-                ]}
-                onChange={(value) =>
-                  setNewMember({ ...newMember, role: value })
-                }
-              />
-
+                <Dropdown
+                  label="Role"
+                  required
+                  placeholder="Select Role"
+                  value={newMember.role}
+                  options={[
+                    { label: "Annotator", value: "Annotator" },
+                    { label: "Reviewer", value: "Reviewer" },
+                    { label: "Admin", value: "Admin" }
+                  ]}
+                  onChange={(value) =>
+                    setNewMember({ ...newMember, role: value })
+                  }
+                />
+              </div>
             </div>
 
-            <div className={styles.actionsRow}>
+            <div className={styles.cardFooter}>
+              <span className={styles.footerHint}>
+                Name, password, and role are required.
+              </span>
               <Button
                 type="button"
                 variant="primary"
@@ -559,12 +671,25 @@ const Team = () => {
                 Create Member
               </Button>
             </div>
-          </div>
-          {/* Assign tasks */}
-          <div className={styles.card}>
-            <div className={styles.cardHeader}>Assign Tasks to Labellers</div>
-            <div className={styles.formGrid}>
-              {/* PROJECT */}
+          </section>
+
+          {/* Assign Tasks */}
+          <section className={styles.card}>
+            <div className={styles.cardHeader}>
+              <div className={styles.cardTitleGroup}>
+                <div className={`${styles.cardIconBadge} ${styles.badgePurple}`}>
+                  <i className="fi fi-rr-share" />
+                </div>
+                <div>
+                  <h3 className={styles.cardTitle}>Assign Tasks</h3>
+                  <p className={styles.cardSubtitle}>
+                    Allocate image batches to annotators and reviewers by project.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.formBody}>
               <Dropdown
                 label="Project"
                 required
@@ -578,50 +703,57 @@ const Team = () => {
                   setAssign((prev) => ({ ...prev, project_id: value }))
                 }
               />
-              {/* ANNOTATOR */}
-              <Dropdown
-                label="Annotator"
-                placeholder="Select Annotator"
-                value={String(assign.annotator_id || "")}
-                options={members
-                  .filter(m => m.role?.toLowerCase() === "annotator")
-                  .map(m => ({
-                    label: m.name,
-                    value: m.id,   // IMPORTANT: use id from API
-                  }))
-                }
-                onChange={(value) => {
-                  setAssign(prev => ({
-                    ...prev,
-                    annotator_id: String(value),
-                  }));
-                }}
-              />
 
-              {/*Reviewer*/}
-              <Dropdown
-                label="Reviewer"
-                placeholder="Select Reviewer"
-                value={String(assign.reviewer_id || "")}
-                options={members
-                  .filter(m => m.role?.toLowerCase() === "reviewer")
-                  .map(m => ({
-                    label: m.name,
-                    value: m.id,   // IMPORTANT: use id from API
-                  }))
-                }
-                onChange={(value) => {
-                  setAssign(prev => ({
-                    ...prev,
-                    reviewer_id: String(value),
-                  }));
-                }}
-              />
+              <div className={styles.formRowTwo}>
+                <Dropdown
+                  label="Annotator"
+                  placeholder="Select Annotator"
+                  value={String(assign.annotator_id || "")}
+                  options={members
+                    .filter(m => m.role?.toLowerCase() === "annotator")
+                    .map(m => ({
+                      label: m.name,
+                      value: m.id,
+                    }))
+                  }
+                  onChange={(value) => {
+                    setAssign(prev => ({
+                      ...prev,
+                      annotator_id: String(value),
+                    }));
+                  }}
+                />
 
+                <Dropdown
+                  label="Reviewer"
+                  placeholder="Select Reviewer"
+                  value={String(assign.reviewer_id || "")}
+                  options={members
+                    .filter(m => m.role?.toLowerCase() === "reviewer")
+                    .map(m => ({
+                      label: m.name,
+                      value: m.id,
+                    }))
+                  }
+                  onChange={(value) => {
+                    setAssign(prev => ({
+                      ...prev,
+                      reviewer_id: String(value),
+                    }));
+                  }}
+                />
+              </div>
 
-              {/* IMAGE RANGE */}
+              {/* Image Range Slider */}
               <div className={styles.rangeContainer}>
-                <label className={styles.rangeLabel}>Images to label</label>
+                <div className={styles.rangeHeader}>
+                  <label className={styles.rangeLabel}>Images to label</label>
+                  {stats?.next_start_index && (
+                    <span className={styles.rangeBadge}>
+                      Range: {stats.next_start_index} – {assign.max ?? stats.next_start_index}
+                    </span>
+                  )}
+                </div>
 
                 <input
                   type="range"
@@ -635,7 +767,7 @@ const Team = () => {
                     setAssign(prev => ({
                       ...prev,
                       max: val,
-                      image_range: `${start}-${val}`  // always use latest next_start_index
+                      image_range: `${start}-${val}`
                     }));
                   }}
                   className={styles.rangeSlider}
@@ -643,34 +775,36 @@ const Team = () => {
                 />
 
                 <div className={styles.rangeValue}>
-                  {!stats ? null : stats.next_start_index ? (
+                  {!stats ? (
+                    <span>Select a project to view available image batches.</span>
+                  ) : stats.next_start_index ? (
                     <>
-                      <div>
+                      <span className={styles.rangeStat}>
                         Selected:
                         <b>
-                          {stats.next_start_index} - {assign.max ?? stats.next_start_index}
+                          {stats.next_start_index} – {assign.max ?? stats.next_start_index}
                         </b>
-                      </div>
+                      </span>
 
-                      <div>
+                      <span className={styles.rangeStat}>
                         Balance:
-                        <b style={{ marginLeft: "5px" }}>
-                          {stats.total_images - stats.total_assigned}
-                        </b>
-                      </div>
+                        <b>{stats.total_images - stats.total_assigned}</b>
+                      </span>
                     </>
                   ) : (
-                    <b style={{ color: "#c92c2c" }}>
-                      No images available all are assigned
-                    </b>
+                    <span className={styles.rangeWarning}>
+                      <i className="fi fi-rr-info" />
+                      No images available — all are assigned
+                    </span>
                   )}
                 </div>
               </div>
-
-
             </div>
 
-            <div className={styles.actionsRow}>
+            <div className={styles.cardFooter}>
+              <span className={styles.footerHint}>
+                Select a project, range, and at least one role.
+              </span>
               <Button
                 variant="primary"
                 icon="fi-rr-share"
@@ -681,132 +815,157 @@ const Team = () => {
                 }
                 onClick={applyAssignment}
               >
-                Assign
+                Assign Tasks
               </Button>
             </div>
-          </div>
+          </section>
         </div>
 
-        {/* Members table */}
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>Team Members</div>
-          <div className={styles.tableWrapper}>
+        {/* Grouped Team Members & Assignment Records Table */}
+        <section className={styles.card}>
+          <div className={styles.cardHeader}>
+            <div className={styles.cardTitleGroup}>
+              <div className={`${styles.cardIconBadge} ${styles.badgeGreen}`}>
+                <i className="fi fi-rr-users-alt" />
+              </div>
+              <div>
+                <h3 className={styles.cardTitle}>Team Members & Assignments</h3>
+                <p className={styles.cardSubtitle}>
+                  Showing {groupedMembers.length} member{groupedMembers.length === 1 ? "" : "s"}
+                  {" • "}
+                  {totalVisibleAssignments} assignment{totalVisibleAssignments === 1 ? "" : "s"}
+                </p>
+              </div>
+            </div>
+
+            {/* Table Filters */}
+            <div className={styles.toolbar}>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>Role</span>
+                <select
+                  className={styles.filterSelect}
+                  value={filters.role}
+                  onChange={(e) =>
+                    setFilters({ ...filters, role: e.target.value })
+                  }
+                >
+                  {roles.map((r) => (
+                    <option key={r} value={r}>
+                      {r === "all" ? "All" : r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>Project</span>
+                <select
+                  className={styles.filterSelect}
+                  value={filters.project}
+                  onChange={(e) =>
+                    setFilters({ ...filters, project: e.target.value })
+                  }
+                >
+                  {projectOptions.map((p) => (
+                    <option key={p} value={p}>
+                      {p === "all" ? "All" : p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>Status</span>
+                <select
+                  className={styles.filterSelect}
+                  value={filters.status}
+                  onChange={(e) =>
+                    setFilters({ ...filters, status: e.target.value })
+                  }
+                >
+                  {statuses.map((s) => (
+                    <option key={s} value={s}>
+                      {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className={styles.clearFiltersBtn}
+                  onClick={() =>
+                    setFilters({ project: "all", role: "all", status: "all" })
+                  }
+                >
+                  <i className="fi fi-rr-cross-small" />
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>
-                    <div className={styles.thWithfilter}>
-                      <span>Role</span>
-
-                      <select
-                        className={styles.filterSelect}
-                        value={filters.role}
-                        onChange={(e) =>
-                          setFilters({ ...filters, role: e.target.value })
-                        }
-                      >
-                        {roles.map((r) => (
-                          <option key={r} value={r}>
-                            {r === "all" ? "All" : r}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </th>
-                  <th>
-                    <div className={styles.thWithfilter}>
-                      Project
-                      <select
-                        className={styles.filterSelect}
-                        value={filters.project}
-                        onChange={(e) =>
-                          setFilters({ ...filters, project: e.target.value })
-                        }
-                      >
-                        {projectOptions.map((p) => (
-                          <option key={p} value={p}>
-                            {p === "all" ? "All" : p}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                  </th>
-                  <th>Assigned</th>
-                  <th>Completed</th>
-                  <th>
-                    <div className={styles.thWithfilter}>
-                      Status
-                      <select
-                        className={styles.filterSelect}
-                        value={filters.status}
-                        onChange={(e) =>
-                          setFilters({ ...filters, status: e.target.value })
-                        }
-                      >
-                        {statuses.map((s) => (
-                          <option key={s} value={s}>
-                            {s === "all" ? "All" : s}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </th>
-                  <th>Actions</th>
+                  <th>Team Member</th>
+                  <th>Role</th>
+                  <th>Assigned Projects</th>
+                  <th>Total Assignments</th>
+                  <th>Status</th>
+                  <th className={styles.alignRight}>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredMembers.length === 0 ? (
+                {groupedMembers.length === 0 ? (
                   <tr>
-                    <td colSpan="7">No members found</td>
+                    <td colSpan="6">
+                      <div className={styles.emptyState}>
+                        <div className={styles.emptyIconWrap}>
+                          <i className="fi fi-rr-users" />
+                        </div>
+                        <div className={styles.emptyTitle}>No team members found</div>
+                        <div className={styles.emptySubtitle}>
+                          {hasActiveFilters
+                            ? "Try adjusting or clearing your active filters to view team records."
+                            : "Create a team member above to start assigning annotation tasks."}
+                        </div>
+                      </div>
+                    </td>
                   </tr>
                 ) : (
-                  filteredMembers.map((m) => (
-                    <tr key={m.id}>
-                      <td>{m.name}</td>
-                      <td>{m.role}</td>
-                      <td>{m.project_title ?? "-"}</td>
-                      <td>{m.assigned}</td>
-                      <td>{m.completed ?? 0}</td>
+                  groupedMembers.map((group) => {
+                    const isExpanded = expandedMemberIds.has(String(group.member_id));
+                    const visibleProjects = group.projects.slice(0, 3);
+                    const remainingProjects = group.projects.length - visibleProjects.length;
+                    const statusKey = (group.status ?? "active").toLowerCase();
 
-                      <td>
-                        <span
-                          className={`${styles.status} ${styles[(m.status ?? "active").toLowerCase()]
-                            }`}
-                        >
-                          {m.status ?? "Active"}
-                        </span>
-                      </td>
-
-                      <td className={styles.rowActions}>
-                        <button
-                          className={styles.iconBtn}
-                          onClick={() => {
-                            console.log("Row data:", m);
-                            handleEditClick(m);
-                          }}
-                        >
-                          <i className="fi fi-rr-pencil" />
-                        </button>
-                        <button
-                          className={styles.iconBtnDanger}
-                          onClick={() => {
-                            setSelected(m);
-                            setShowDelete(true);
-                          }}
-                        >
-                          <i className="fi fi-rr-trash" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
+                    return (
+                      <GroupedMemberRow
+                        key={group.member_id}
+                        group={group}
+                        isExpanded={isExpanded}
+                        visibleProjects={visibleProjects}
+                        remainingProjects={remainingProjects}
+                        statusKey={statusKey}
+                        onToggle={() => toggleMemberExpand(group.member_id)}
+                        onEdit={handleEditClick}
+                        onDelete={(record) => {
+                          setSelected(record);
+                          setShowDelete(true);
+                        }}
+                      />
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       </div>
+
       {/* Edit Modal */}
       {showEdit && (
         <Modal
@@ -823,15 +982,20 @@ const Team = () => {
           />
         </Modal>
       )}
+
       {/* Delete Modal */}
       {showDelete && (
         <Modal
           title="Delete Member"
           onClose={() => setShowDelete(false)}
         >
-          <p>
+          <p className={styles.deleteText}>
             Are you sure you want to delete{' '}
-            <strong>{selected?.name}</strong>?
+            <strong>{selected?.name}</strong>
+            {selected?.project_title && selected.project_title !== "Unassigned"
+              ? ` from "${selected.project_title}"`
+              : ""}
+            ?
           </p>
 
           <div className={styles.actionsRow}>
@@ -846,6 +1010,236 @@ const Team = () => {
         </Modal>
       )}
     </Layout>
+  );
+};
+
+const GroupedMemberRow = ({
+  group,
+  isExpanded,
+  visibleProjects,
+  remainingProjects,
+  statusKey,
+  onToggle,
+  onEdit,
+  onDelete,
+}) => {
+  const assignmentCount = group.assignments.length;
+
+  return (
+    <>
+      <tr
+        className={`${styles.memberRow} ${isExpanded ? styles.memberRowExpanded : ""}`}
+      >
+        {/* Member */}
+        <td>
+          <div className={styles.memberCell}>
+            <div
+              className={`${styles.avatar} ${getAvatarRoleClass(group.role)}`}
+              aria-hidden="true"
+            >
+              {getInitials(group.name)}
+            </div>
+            <div className={styles.memberInfo}>
+              <span className={styles.memberName}>{group.name}</span>
+              <span className={styles.memberId}>ID: {group.member_id}</span>
+            </div>
+          </div>
+        </td>
+
+        {/* Role */}
+        <td>
+          <span className={`${styles.roleBadge} ${getRoleBadgeClass(group.role)}`}>
+            {group.role || "Member"}
+          </span>
+        </td>
+
+        {/* Assigned Projects */}
+        <td>
+          {group.projects.length === 0 ? (
+            <span className={styles.unassignedChip}>
+              <i className="fi fi-rr-minus-circle" />
+              Unassigned
+            </span>
+          ) : (
+            <div className={styles.projectChips}>
+              {visibleProjects.map((projectTitle) => (
+                <span
+                  key={projectTitle}
+                  className={styles.projectChip}
+                  title={projectTitle}
+                >
+                  {projectTitle}
+                </span>
+              ))}
+              {remainingProjects > 0 && (
+                <span
+                  className={styles.projectChipMore}
+                  title={group.projects.slice(3).join(", ")}
+                >
+                  +{remainingProjects} more
+                </span>
+              )}
+            </div>
+          )}
+        </td>
+
+        {/* Total Assignments */}
+        <td>
+          <div className={styles.countCell}>
+            <span
+              className={`${styles.countBadge} ${assignmentCount === 0 ? styles.countZero : ""
+                }`}
+            >
+              {assignmentCount}
+            </span>
+            <span className={styles.countSubtext}>
+              {group.totalAssignedImages} image{group.totalAssignedImages === 1 ? "" : "s"}
+            </span>
+          </div>
+        </td>
+
+        {/* Status */}
+        <td>
+          <span
+            className={`${styles.status} ${styles[statusKey] || styles.active}`}
+          >
+            <span className={styles.statusDot} />
+            {group.status ?? "Active"}
+          </span>
+        </td>
+
+        {/* Actions */}
+        <td className={styles.alignRight}>
+          <button
+            type="button"
+            className={`${styles.expandBtn} ${isExpanded ? styles.expandBtnActive : ""
+              }`}
+            onClick={onToggle}
+            aria-expanded={isExpanded}
+          >
+            <span>{isExpanded ? "Hide Details" : "View Details"}</span>
+            <i
+              className={`fi fi-rr-angle-small-down ${styles.expandChevron} ${isExpanded ? styles.expandChevronOpen : ""
+                }`}
+            />
+          </button>
+        </td>
+      </tr>
+
+      {/* Expanded Assignment Details */}
+      {isExpanded && (
+        <tr className={styles.expandedRow}>
+          <td colSpan="6">
+            <div className={styles.detailPanel}>
+              <div className={styles.detailHeader}>
+                <span className={styles.detailTitle}>
+                  <i className="fi fi-rr-folder-open" />
+                  Project Assignments for {group.name}
+                </span>
+                <span className={styles.detailMeta}>
+                  {assignmentCount} assignment{assignmentCount === 1 ? "" : "s"}
+                  {" • "}
+                  {group.totalAssignedImages} total assigned images
+                </span>
+              </div>
+
+              {assignmentCount === 0 && group.fallbackRow ? (
+                <div className={styles.unassignedDetail}>
+                  <div className={styles.unassignedDetailText}>
+                    <i className="fi fi-rr-info" />
+                    <span>
+                      This member has no project assignments yet. Use the Assign Tasks panel above to allocate a batch.
+                    </span>
+                  </div>
+                  <div className={styles.rowActions}>
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      title="Edit Member"
+                      onClick={() => onEdit(group.fallbackRow)}
+                    >
+                      <i className="fi fi-rr-pencil" />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.iconBtnDanger}
+                      title="Delete Member"
+                      onClick={() => onDelete(group.fallbackRow)}
+                    >
+                      <i className="fi fi-rr-trash" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <table className={styles.detailTable}>
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Image Range</th>
+                      <th>Assigned</th>
+                      <th>Completed</th>
+                      <th>Status</th>
+                      <th className={styles.alignRight}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.assignments.map((task) => {
+                      const taskStatusKey = (task.status ?? "active").toLowerCase();
+                      return (
+                        <tr key={task.id}>
+                          <td>
+                            <span className={styles.detailProjectName}>
+                              <i className="fi fi-rr-folder" />
+                              {task.project_title ?? "—"}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={styles.rangePill}>
+                              {task.image_range ?? "—"}
+                            </span>
+                          </td>
+                          <td>{task.assigned}</td>
+                          <td>{task.completed ?? 0}</td>
+                          <td>
+                            <span
+                              className={`${styles.status} ${styles[taskStatusKey] || styles.active
+                                }`}
+                            >
+                              <span className={styles.statusDot} />
+                              {task.status ?? "Active"}
+                            </span>
+                          </td>
+                          <td className={styles.alignRight}>
+                            <div className={styles.rowActions}>
+                              <button
+                                type="button"
+                                className={styles.iconBtn}
+                                title="Edit Assignment"
+                                onClick={() => onEdit(task)}
+                              >
+                                <i className="fi fi-rr-pencil" />
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.iconBtnDanger}
+                                title="Delete Assignment"
+                                onClick={() => onDelete(task)}
+                              >
+                                <i className="fi fi-rr-trash" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   );
 };
 

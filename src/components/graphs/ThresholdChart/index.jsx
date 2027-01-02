@@ -63,17 +63,18 @@ function ThresholdChart({ graphData }) {
           />
 
         <Tooltip
-         contentStyle={{
-            background: "transparent",
-            border: "none",
-            boxShadow: "none"
+          cursor={{ stroke: "#3157D5", strokeWidth: 1, strokeDasharray: "4 3" }}
+          contentStyle={{
+            background: "#FFFFFF",
+            border: "1px solid #E4E9F2",
+            borderRadius: 10,
+            padding: "10px 14px",
+            boxShadow: "0 10px 24px rgba(23, 37, 84, 0.10), 0 2px 6px rgba(23, 37, 84, 0.05)",
+            fontSize: 12.5,
+            color: "#25324B"
           }}
-          wrapperStyle={{
-            background: "transparent"
-          }}
-          itemStyle={{ color: "#0c0a0a" }}
-          labelStyle={{ color: "#1e1c1c" }}
-          wrapperClassName={styles.tooltipBox}
+          itemStyle={{ color: "#25324B", fontWeight: 500 }}
+          labelStyle={{ color: "#172554", fontWeight: 600, marginBottom: 4 }}
           formatter={(value) => `${value.toLocaleString()} remain`}
           labelFormatter={(label) => `Threshold ${label}`}
         />

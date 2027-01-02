@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { PageHero } from "@/components/common/page-hero";
 import { Layout } from "@/components/common/layout";
 import { Button } from "@/components/ui/button";
-// import { listMembersApi } from "@/networking/team_dashboard/teamapi";
-// import { listReviewerTasksApi } from "@/networking/review/reviewapi";
 import { reviewImageStatusApi, approveAllImagesApi } from "@/networking/review/reviewapi";
 import { useTeamMembers } from '@/context/TeamMembers';
 import { ProjectSelector } from '@/components/common/project-selector';
@@ -26,7 +24,6 @@ const Review = () => {
     selectedReviewer,
     status,
     setStatus,
-
     setSelectedReviewer,
     setSelectedAnnotator,
     setInputIndex,
@@ -40,10 +37,7 @@ const Review = () => {
   const { reviewers, annotators } = useTeamMembers();
   const { projects, selectedProject, setSelectedProject } = useProjects();
   const { showSuccess, showError } = useToast();
-  // const [members, setMembers] = useState([]);
-  // const [selectedStatus, setSelectedStatus] = useState("");
   const [zoom, _setZoom] = useState(1);
-
 
   const handleReviewAction = async (action) => {
     if (!selectedImage || !selectedReviewer) return;
@@ -68,11 +62,11 @@ const Review = () => {
         status: action,
         rejection_comment: comment
       }));
-
     } catch (err) {
       console.error("Review failed", err);
     }
   };
+
   const handleApproveAll = async () => {
     if (!selectedReviewer || !selectedProject?.id) return;
 
@@ -84,76 +78,14 @@ const Review = () => {
 
       showSuccess("All images approved successfully");
 
-      // Optional: update UI locally
       setSelectedImage(prev => ({
         ...prev,
         status: "approved"
       }));
-
     } catch (error) {
       showError(error.detail);
     }
   };
-
-  // const fetchReviewerTasks = async () => {
-  //   if (!selectedReviewer || !selectedProject?.id || !selectedAnnotator) return;
-
-  //   try {
-  //     const res = await listReviewerTasksApi(
-  //       selectedReviewer,
-  //       selectedProject.id,
-  //       status || "all",
-  //       selectedAnnotator
-  //     );
-
-  //     const imagesData = res?.data?.images ?? [];
-
-  //     if (imagesData.length) {
-  //       setImages(imagesData);
-
-  //       // Reset navigation
-  //       setCurrentImageIndex(0);
-  //       setInputIndex(1);
-
-  //       setSelectedImage(imagesData[0]);
-  //       setImageLoaded(false);
-  //     } else {
-  //       // Clear everything if no tasks
-  //       setImages([]);
-  //       setSelectedImage(null);
-  //       setCurrentImageIndex(0);
-  //       setInputIndex("");
-  //     }
-
-  //   } catch (error) {
-  //     console.error("Failed to load reviewer tasks:", error);
-  //   }
-  // };
-  // useEffect(() => {
-  //   fetchReviewerTasks();
-  // }, [selectedReviewer, selectedProject?.id, status,selectedAnnotator]);
-  /* ---------------- reviewers ---------------- */
-  // const fetchMembers = async () => {
-  //   try {
-  //     const res = await listMembersApi();
-  //     const data =
-  //       res?.data?.data ||
-  //       res?.data?.members ||
-  //       res?.data ||
-  //       [];
-  //     setMembers(Array.isArray(data) ? data : []);
-  //   } catch {
-  //     setMembers([]);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   fetchMembers();
-  // }, []);
-
-  // const reviewers = members.filter(
-  //   m => m.role?.trim().toLowerCase() === "reviewer"
-  // );
 
   /* ---------------- draw image + boxes ---------------- */
   useEffect(() => {
@@ -178,29 +110,48 @@ const Review = () => {
     });
   }, [boundingBoxes, imageLoaded, selectedImage]);
 
-  // /* ---------------- zoom controls ---------------- */
-  // const zoomIn = () => setZoom(z => Math.min(3, z + 0.2));
-  // const zoomOut = () => setZoom(z => Math.max(0.5, z - 0.2));
-  // const resetZoom = () => setZoom(1);
+  const statusClass = selectedImage?.status
+    ? styles[selectedImage.status.toLowerCase()] || ""
+    : "";
 
   return (
     <Layout pageTitle="Reviewer Panel">
       <div className={styles.container}>
+        {/* Hero Section */}
         <PageHero
-          eyebrow="Vision AI • Quality & Review"
+          eyebrow="Quality & Review"
           // title="Reviewer Panel"
-          description="Review, approve, or reject annotations across reviewers, annotators, and statuses."
+          description="Inspect annotated images, filter by reviewer or annotator, and approve or reject labeling quality."
           actions={
-            <>
-              <div style={{ minWidth: '220px', maxWidth: '300px' }}>
-                <ProjectSelector
-                  projects={projects}
-                  label="Choose The Project To Review"
-                  value={selectedProject}
-                  onChange={setSelectedProject}
-                />
-              </div>
+            <Button
+              variant="primary"
+              icon="fi-rr-check-double"
+              disabled={!selectedReviewer || images.length === 0}
+              onClick={handleApproveAll}
+            >
+              Approve All
+            </Button>
+          }
+        />
+
+        {/* Review Filters Toolbar */}
+        <section className={styles.filtersCard} aria-label="Review filters">
+          <div className={styles.filtersGrid}>
+            <div className={styles.filterField}>
+              <ProjectSelector
+                projects={projects}
+                label="Choose The Project To Review"
+                value={selectedProject}
+                onChange={setSelectedProject}
+              />
+            </div>
+
+            <div className={styles.filterField}>
+              <label className={styles.filterLabel} htmlFor="review-reviewer">
+                Reviewer
+              </label>
               <select
+                id="review-reviewer"
                 className={styles.select}
                 value={selectedReviewer}
                 onChange={(e) => setSelectedReviewer(e.target.value)}
@@ -212,7 +163,14 @@ const Review = () => {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className={styles.filterField}>
+              <label className={styles.filterLabel} htmlFor="review-annotator">
+                Annotator
+              </label>
               <select
+                id="review-annotator"
                 className={styles.select}
                 value={selectedAnnotator}
                 onChange={(e) => setSelectedAnnotator(e.target.value)}
@@ -224,57 +182,59 @@ const Review = () => {
                   </option>
                 ))}
               </select>
+            </div>
 
+            <div className={styles.filterField}>
+              <label className={styles.filterLabel} htmlFor="review-status">
+                Status
+              </label>
               <select
+                id="review-status"
                 className={styles.select}
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
                 <option value="">All Status</option>
                 <option value="labeled">Labeled</option>
-
                 <option value="pending">Pending</option>
                 <option value="rejected">Rejected</option>
                 <option value="approved">Approved</option>
               </select>
-            </>
-          }
-        />
-        {/* ---------- header ---------- */}
-        <div className={styles.headerBar}>
-          <div className={styles.metaChips}>
-            <span className={styles.chip}>
-              <i className="fi fi-rr-picture" /> {selectedImage?.filename}
-            </span>
+            </div>
+          </div>
+        </section>
 
-            {selectedImage?.annotator_name && (
+        {/* Main Review Workspace */}
+        <section className={styles.workspaceCard}>
+          {/* Metadata Header */}
+          <div className={styles.workspaceHeader}>
+            <div className={styles.metaChips}>
               <span className={styles.chip}>
-                <i className="fi fi-rr-user" /> {selectedImage.annotator_name}
+                <i className="fi fi-rr-picture" />
+                <span>{selectedImage?.filename || "No image selected"}</span>
               </span>
-            )}
 
-            {selectedImage?.status && (
-              <span
-                className={`${styles.statusChip} ${styles[selectedImage.status.toLowerCase()] || ""
-                  }`}
-              >
-                {selectedImage.status.toUpperCase()}
-              </span>
-            )}
-          </div>
-          <div className={styles.actionsRow}>
-            <Button
-              variant="primary"
-              disabled={!selectedReviewer || images.length === 0}
-              onClick={handleApproveAll}
-            >
-              Approve All
-            </Button>
-          </div>
-        </div>
+              {selectedImage?.annotator_name && (
+                <span className={styles.chip}>
+                  <i className="fi fi-rr-user" />
+                  <span>{selectedImage.annotator_name}</span>
+                </span>
+              )}
 
-        {/* ---------- canvas ---------- */}
-        <div className={styles.mainContent}>
+              {selectedImage?.status && (
+                <span className={`${styles.statusChip} ${statusClass}`}>
+                  <span className={styles.statusDot} />
+                  {selectedImage.status.toUpperCase()}
+                </span>
+              )}
+            </div>
+
+            <span className={styles.headerMetaRight}>
+              {boundingBoxes.length} bounding box{boundingBoxes.length === 1 ? "" : "es"}
+            </span>
+          </div>
+
+          {/* Canvas Area */}
           <div className={styles.canvas}>
             <div className={styles.canvasWrapper}>
               <img
@@ -290,36 +250,40 @@ const Review = () => {
                 style={{ transform: `scale(${zoom})` }}
               >
                 <canvas ref={canvasRef} className={styles.annotationCanvas} />
-
-                {/* <div className={styles.zoomControls}>
-                  <button onClick={zoomIn}>+</button>
-                  <button onClick={zoomOut}>−</button>
-                  <button onClick={resetZoom}>
-                    <i className="fi fi-rr-refresh" />
-                  </button>
-                </div> */}
               </div>
 
               {!imageLoaded && (
                 <div className={styles.imageLoader}>
-                  <i className="fi fi-rr-picture" style={{ fontSize: '48px' }}></i>
-                  <p>Loading image...</p>
+                  <div className={styles.loaderIcon}>
+                    <i className="fi fi-rr-picture" />
+                  </div>
+                  <p className={styles.loaderTitle}>
+                    {selectedImage ? "Loading image..." : "No image available to review"}
+                  </p>
+                  <p className={styles.loaderSubtitle}>
+                    {selectedImage
+                      ? "Preparing canvas and bounding box overlays."
+                      : "Select a project, reviewer, and status filter above."}
+                  </p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* ---------- navigation ---------- */}
-          <div className={styles.navigation}>
-
-            {selectedImage?.status === "rejected" &&
-              selectedImage?.rejection_comment?.trim() && (
-                <div className={styles.rejectionInline}>
-                  {selectedImage.rejection_comment}
+          {/* Rejection Reason Banner */}
+          {selectedImage?.status === "rejected" &&
+            selectedImage?.rejection_comment?.trim() && (
+              <div className={styles.rejectionBanner}>
+                <i className="fi fi-rr-exclamation" />
+                <div>
+                  <span className={styles.rejectionLabel}>Rejection Reason:</span>
+                  <span>{selectedImage.rejection_comment}</span>
                 </div>
-              )}
+              </div>
+            )}
 
-            {/* CENTER CONTROLS */}
+          {/* Navigation & Actions Footer */}
+          <div className={styles.navigation}>
             <div className={styles.centerNav}>
               <Button
                 variant="secondary"
@@ -342,7 +306,7 @@ const Review = () => {
                     onKeyDown={(e) => e.key === "Enter" && handleIndexChange()}
                     className={styles.indexInput}
                   />
-                  <span> / {images.length}</span>
+                  <span>/ {images.length}</span>
                 </div>
               )}
 
@@ -356,10 +320,10 @@ const Review = () => {
               </Button>
             </div>
 
-            {/* RIGHT BUTTONS */}
             <div className={styles.reviewActions}>
               <Button
                 variant="danger"
+                icon="fi-rr-cross-circle"
                 disabled={!selectedReviewer}
                 onClick={() => handleReviewAction("reject")}
               >
@@ -368,15 +332,15 @@ const Review = () => {
 
               <Button
                 variant="primary"
+                icon="fi-rr-check-circle"
                 disabled={!selectedReviewer}
                 onClick={() => handleReviewAction("approve")}
               >
                 Approve
               </Button>
             </div>
-
           </div>
-        </div>
+        </section>
       </div>
     </Layout>
   );

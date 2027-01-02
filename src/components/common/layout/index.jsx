@@ -5,11 +5,28 @@ import { useAuth } from "@/context/AuthContext.jsx";
 import { ROUTES } from "@/routes/constants.js";
 import styles from "./styles.module.css";
 
+const SIDEBAR_STORAGE_KEY = "sidebar_collapsed";
+
 const Layout = ({ children, pageTitle }) => {
   const navigate = useNavigate();
   const { logout } = useAuth();
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(collapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [collapsed]);
+
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
 
@@ -40,7 +57,7 @@ const Layout = ({ children, pageTitle }) => {
         <header className={styles.header}>
           <div className={styles.headerLeft}>
             <div className={styles.breadcrumb}>
-              <span className={styles.breadcrumbBrand}>Vision AI</span>
+              <span className={styles.breadcrumbBrand}>Label Sphere</span>
               {pageTitle && (
                 <>
                   <i
@@ -66,9 +83,8 @@ const Layout = ({ children, pageTitle }) => {
                 <span className={styles.profileRole}>Workspace Admin</span>
               </div>
               <i
-                className={`fi fi-rr-angle-small-down ${styles.profileCaret} ${
-                  profileOpen ? styles.profileCaretOpen : ""
-                }`}
+                className={`fi fi-rr-angle-small-down ${styles.profileCaret} ${profileOpen ? styles.profileCaretOpen : ""
+                  }`}
               />
             </button>
 
@@ -79,7 +95,7 @@ const Layout = ({ children, pageTitle }) => {
                   <div className={styles.dropdownUserInfo}>
                     <div className={styles.dropdownUserName}>User</div>
                     <div className={styles.dropdownUserRole}>
-                      Workspace Admin • Vision AI
+                      Workspace Admin • Label Sphere
                     </div>
                   </div>
                 </div>

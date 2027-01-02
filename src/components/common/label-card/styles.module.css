@@ -1,89 +1,247 @@
-.projectsList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-  gap: var(--spacing-lg);
-}
-
 .projectCard {
   position: relative;
-  background: var(--color-background-secondary);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  transition: all var(--transition-fast);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .projectCard:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-border-hover);
   box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
-.projectHeader {
+.accentBar {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--color-primary), #60A5FA);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.accentPurple {
+  background: linear-gradient(90deg, var(--color-accent), #A78BFA);
+}
+
+.projectCard:hover .accentBar {
+  opacity: 1;
+}
+
+.cardBody {
+  padding: 20px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.cardHeader {
+  display: flex;
   align-items: flex-start;
-  margin-bottom: var(--spacing-md);
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.avatarPurple {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.titleText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .projectTitle {
-  font-size: var(--font-size-lg);
+  font-size: 15.5px;
   font-weight: 600;
-  color: var(--color-text-primary);
-  margin-bottom: var(--spacing-xs);
+  color: var(--color-heading);
+  margin: 0;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.projectMeta {
-  display: flex;
-  gap: var(--spacing-md);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
-
-.projectMeta span {
-  display: flex;
+.createdDate {
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--color-text-muted);
 }
+
+.imagesBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.imagesBtn:hover {
+  background: var(--color-primary-light);
+  border-color: rgba(49, 87, 213, 0.25);
+  color: var(--color-primary);
+}
+
 .description {
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  margin: 0;
+  flex: 1;
 }
 
 .readMore {
   color: var(--color-primary);
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 600;
+  margin-left: 2px;
 }
 
-/*  Floating Button */
-.floatingBtn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+.readMore:hover {
+  text-decoration: underline;
+}
 
-  width: 50px;
-  height: 50px;
-
-  border-radius: 50%;
-  border: none;
-
-  background-color: transparent;
-  color: rgb(14, 176, 212);
-
+.tagsRow {
   display: flex;
   align-items: center;
-  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
+.tagChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-secondary-light);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  font-size: 11.5px;
+  font-weight: 500;
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tagChip i {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.cardFooter {
+  padding: 14px 20px;
+  border-top: 1px solid var(--color-border-light);
+  background: var(--color-background-secondary);
+}
+
+.actionBtn {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(49, 87, 213, 0.2);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-family: var(--font-family);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   cursor: pointer;
-
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  transition: all 0.2s ease;
+  transition: background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-.floatingBtn:hover {
-  transform: scale(1.1);
-  background: var(--color-primary-dark);
+.actionBtn:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-1px);
 }
 
-.floatingBtn i {
-  font-size: 20px;
+.actionBtnPurple {
+  border-color: rgba(124, 108, 231, 0.24);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.actionBtnPurple:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(124, 108, 231, 0.28);
+}
+
+.actionBtnLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionBtnLeft i {
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.actionArrow {
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  transition: transform var(--transition-fast);
+}
+
+.actionBtn:hover .actionArrow {
+  transform: translateX(3px);
 }

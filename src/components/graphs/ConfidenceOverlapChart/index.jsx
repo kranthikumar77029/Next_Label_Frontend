@@ -61,11 +61,8 @@ function ConfidenceOverlapChart({ graphData, modelAName, modelBName }) {
 
           <Tooltip
              cursor={{
-              fill: "transparent",      // background color
-              stroke: "#eaedf2",    // border color
-              strokeWidth: 1,
-              radius: 10,            // rounded effect (limited support)
-              opacity: 0.30
+              fill: "rgba(49, 87, 213, 0.08)",
+              radius: 6
              }}
             contentStyle={{
               background: "transparent",

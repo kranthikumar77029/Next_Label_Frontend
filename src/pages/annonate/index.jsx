@@ -1052,273 +1052,330 @@ const Annotate = () => {
 
   return (
     <Layout pageTitle="Annotation Viewer">
-      <PageHero
-        eyebrow="Vision AI • Annotation"
-        // title="Annotation Viewer"
-        description="Inspect, draw, and refine bounding box annotations across project images."
-        actions={
-          <>
-            <div style={{ minWidth: '240px', maxWidth: '340px' }}>
-              <ProjectSelector
-                projects={projects}
-                label="Choose The Project To Annotate The Images "
-                value={selectedProject}
-                onChange={setSelectedProject}
-              />
-            </div>
-            <Button
-              variant={drawMode ? 'primary' : 'secondary'}
-              icon="fi-rr-pencil"
-            >
-              {drawMode ? 'Drawing (Shift Held)' : 'Hold Shift to Draw'}
-            </Button>
-          </>
-        }
-      />
-      <div className={styles.container}>
-        <div className={styles.sidebar}>
-          <div className={styles.sidebarSection}>
-            <Dropdown
-              label="Annotator"
-              placeholder="Select Annotator"
-              value={selectedAnnotator ?? 'all'}
-              options={[
-                { label: 'All', value: 'all' },
-                ...annotators.map((a) => ({
-                  label: a.name,
-                  value: a.id,
-                })),
-              ]}
-              onChange={(value) => {
-                console.log('Selected Annotator ID:', value);
-                setSelectedAnnotator(value);
-              }}
-            />
-
-            <Dropdown
-              label="Filter by Status"
-              placeholder="Select Status"
-              value={selectedStatus}
-              options={[
-                { label: 'Pending', value: 'pending' },
-                { label: 'Rejected', value: 'rejected' },
-                { label: 'Approved', value: 'approved' },
-                { label: 'Labeled', value: 'labeled' },
-              ]}
-              onChange={setSelectedStatus}
-            />
-
-            <h3 className={styles.sidebarTitle}>Classes</h3>
-            <div className={styles.classSelector}>
-              {classes.map((cls) => {
-                const isActive = selectedClassId === cls.id;
-
-                return (
-                  <div
-                    key={cls.id}
-                    className={`${styles.classItem} ${isActive ? styles.classItemActive : ''
-                      }`}
-                    onClick={() => setSelectedClassId(cls.id)}
-                    style={{ borderLeftColor: cls.color }}
-                  >
-                    <div
-                      className={styles.classColor}
-                      style={{ backgroundColor: cls.color }}
-                    />
-
-                    <span className={styles.className}>{cls.name}</span>
-
-                    <button
-                      className={styles.deleteClassButton}
-                      onClick={(e) => {
-                        e.stopPropagation(); // prevent selecting class
-                        handleDeleteClass(cls.id);
-                      }}
-                      title="Delete class"
-                    >
-                      <i className="fi fi-rr-trash"></i>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className={styles.sidebarSection}>
-            <h3 className={styles.sidebarTitle}>Image Info</h3>
-            {selectedImage && (
-              <div className={styles.infoItem}>
-                <span className={styles.infoLabel}>Imagename:</span>
-                <span className={styles.infoValue}>
-                  {selectedImage.filename || selectedImage.image_name}
-                </span>
-              </div>
-            )}
-
-            <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Objects:</span>
-              <span className={styles.infoValue}>{boundingBoxes.length}</span>
-            </div>
-            <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Confidence:</span>
-              {/* <span className={styles.infoValue}>{currentImage.confidence}%</span> */}
-            </div>
-          </div>
-
-          <div className={styles.sidebarSection}>
-            <h3 className={styles.sidebarTitle}>Tools</h3>
-            <div className={styles.toolInfo}>
-              <p className={styles.toolText}>
-                <strong>Draw Mode:</strong> Hold Shift Button then drag to
-                create boxes
-              </p>
-              <p className={styles.toolText}>
-                <i className="fi fi-rr-info" style={{ marginRight: '4px' }}></i>
-                <strong>Ctrl + Draw:</strong> Draw multiple boxes continuously
-              </p>
-              <p className={styles.toolText}>
-                <strong>Edit Mode:</strong> Click boxes to select
-              </p>
-              <p className={styles.toolText}>
-                <i className="fi fi-rr-info" style={{ marginRight: '4px' }}></i>
-                <strong>Ctrl + Click:</strong> Multi-select boxes
-              </p>
-              <p className={styles.toolText}>
-                <strong>Drag:</strong> Move selected boxes
-              </p>
-              <p className={styles.toolText}>
-                <strong>Resize:</strong> Drag corners (single box only)
-              </p>
-              <p className={styles.toolText}>
-                <strong>Delete:</strong> Press Delete key (works with multiple)
-                or click the red × on a selected box
-              </p>
-              <p className={styles.toolText}>
-                <strong>Undo / Redo:</strong> Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z)
-              </p>
-            </div>
-          </div>
-
-          {selectedBoxes.size > 1 && (
-            <div className={styles.sidebarSection}>
-              <div className={styles.multiSelectInfo}>
-                <i
-                  className="fi fi-rr-check-circle"
-                  style={{ color: 'var(--color-primary)' }}
-                ></i>
-                <span>{selectedBoxes.size} boxes selected</span>
-                <Button
-                  variant="danger"
-                  size="small"
-                  icon="fi-rr-trash"
-                  onClick={() => {
-                    pushSnapshot();
-                    deleteSelectedBoxes();
-                  }}
-                  style={{ marginTop: 'var(--spacing-sm)' }}
-                >
-                  Delete Selected
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <Button
-            variant="danger"
-            icon="fi-rr-trash"
-            onClick={handleDelete}
-            style={{ width: '100%' }}
-          >
-            Delete Image
-          </Button>
-        </div>
-        <div className={styles.mainContent}>
-          <div className={styles.canvas}>
-            <div
-              className={styles.canvasWrapper}
-            // data-mode={drawMode ? "draw": selectedBoxes.size > 0 ? "edit": "view"}
-            >
-              <img
-                ref={imageRef}
-                src={selectedImage?.url || selectedImage?.image_url}
-                crossOrigin="anonymous"
-                onLoad={() => setImageLoaded(true)}
-                style={{ display: 'none' }}
-              />
-
-              <div className={styles.canvasStage}>
-                <canvas
-                  ref={canvasRef}
-                  className={styles.annotationCanvas}
-                  onMouseDown={handleMouseDown}
-                  onMouseMove={handleMouseMove}
-                  onMouseUp={handleMouseUp}
-                  onMouseLeave={handleMouseUp}
+      <div className={styles.page}>
+        <PageHero
+          eyebrow="Annotation Workspace"
+          // title="Annotation Viewer"
+          description="Inspect, draw, and refine bounding box annotations across your project images."
+          actions={
+            <div className={styles.heroActions}>
+              <div className={styles.selectorWrap}>
+                <ProjectSelector
+                  projects={projects}
+                  label="Choose The Project To Annotate The Images "
+                  value={selectedProject}
+                  onChange={setSelectedProject}
                 />
-                <div className={styles.zoomControls}>
-                  <button onClick={zoomIn}>+</button>
-                  <button onClick={zoomOut}>−</button>
-                  <button onClick={resetZoom}>
-                    <i className="fi fi-rr-refresh"></i>
-                  </button>
+              </div>
+              <Button
+                variant={drawMode ? 'primary' : 'secondary'}
+                icon="fi-rr-pencil"
+              >
+                {drawMode ? 'Drawing (Shift Held)' : 'Hold Shift to Draw'}
+              </Button>
+            </div>
+          }
+        />
+
+        <div className={styles.container}>
+          {/* Left Inspector Sidebar */}
+          <aside className={styles.sidebar}>
+            <div className={styles.sidebarScroll}>
+              {/* Filters */}
+              <div className={styles.sidebarSection}>
+                <h3 className={styles.sidebarTitle}>Filters</h3>
+                <div className={styles.filtersStack}>
+                  <Dropdown
+                    label="Annotator"
+                    placeholder="Select Annotator"
+                    value={selectedAnnotator ?? 'all'}
+                    options={[
+                      { label: 'All', value: 'all' },
+                      ...annotators.map((a) => ({
+                        label: a.name,
+                        value: a.id,
+                      })),
+                    ]}
+                    onChange={(value) => {
+                      console.log('Selected Annotator ID:', value);
+                      setSelectedAnnotator(value);
+                    }}
+                  />
+
+                  <Dropdown
+                    label="Filter by Status"
+                    placeholder="Select Status"
+                    value={selectedStatus}
+                    options={[
+                      { label: 'Pending', value: 'pending' },
+                      { label: 'Rejected', value: 'rejected' },
+                      { label: 'Approved', value: 'approved' },
+                      { label: 'Labeled', value: 'labeled' },
+                    ]}
+                    onChange={setSelectedStatus}
+                  />
                 </div>
               </div>
-              {!imageLoaded && (
-                <div className={styles.imageLoader}>
-                  <i
-                    className="fi fi-rr-picture"
-                    style={{ fontSize: '48px' }}
-                  ></i>
-                  <p>Loading image...</p>
+
+              {/* Classes */}
+              <div className={styles.sidebarSection}>
+                <div className={styles.sidebarHeaderRow}>
+                  <h3 className={styles.sidebarTitle}>Classes</h3>
+                  <span className={styles.sectionCount}>{classes.length}</span>
+                </div>
+                {classes.length === 0 ? (
+                  <div className={styles.emptyClasses}>No classes available</div>
+                ) : (
+                  <div className={styles.classSelector}>
+                    {classes.map((cls) => {
+                      const isActive = selectedClassId === cls.id;
+
+                      return (
+                        <div
+                          key={cls.id}
+                          className={`${styles.classItem} ${isActive ? styles.classItemActive : ''
+                            }`}
+                          onClick={() => setSelectedClassId(cls.id)}
+                          style={{ borderLeftColor: cls.color }}
+                        >
+                          <div
+                            className={styles.classColor}
+                            style={{ backgroundColor: cls.color }}
+                          />
+
+                          <span className={styles.className} title={cls.name}>
+                            {cls.name}
+                          </span>
+
+                          <button
+                            type="button"
+                            className={styles.deleteClassButton}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteClass(cls.id);
+                            }}
+                            title="Delete class"
+                          >
+                            <i className="fi fi-rr-trash"></i>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Image Info */}
+              <div className={styles.sidebarSection}>
+                <h3 className={styles.sidebarTitle}>Image Info</h3>
+                <div className={styles.infoList}>
+                  {selectedImage && (
+                    <div className={styles.infoItem}>
+                      <span className={styles.infoLabel}>Filename</span>
+                      <span
+                        className={styles.infoValue}
+                        title={selectedImage.filename || selectedImage.image_name}
+                      >
+                        {selectedImage.filename || selectedImage.image_name}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className={styles.infoItem}>
+                    <span className={styles.infoLabel}>Objects</span>
+                    <span className={styles.infoValue}>{boundingBoxes.length}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Multi-Select */}
+              {selectedBoxes.size > 1 && (
+                <div className={styles.sidebarSection}>
+                  <div className={styles.multiSelectInfo}>
+                    <i className="fi fi-rr-check-circle"></i>
+                    <span>{selectedBoxes.size} boxes selected</span>
+                    <Button
+                      variant="danger"
+                      size="small"
+                      icon="fi-rr-trash"
+                      onClick={() => {
+                        pushSnapshot();
+                        deleteSelectedBoxes();
+                      }}
+                    >
+                      Delete Selected
+                    </Button>
+                  </div>
                 </div>
               )}
-            </div>
-          </div>
 
-          <div className={styles.navigation}>
-            <Button
-              variant="secondary"
-              icon="fi-rr-angle-left"
-              onClick={handlePrevClick}
-              disabled={currentImageIndex === 0}
-            >
-              Previous
-            </Button>
-
-            {images.length > 0 && (
-              <div className={styles.imageCounter}>
-                <input
-                  type="number"
-                  min={1}
-                  max={images.length}
-                  value={inputIndex}
-                  onChange={(e) => setInputIndex(e.target.value)}
-                  onBlur={handleIndexChange}
-                  onKeyDown={(e) => e.key === 'Enter' && handleIndexChange()}
-                  className={styles.indexInput}
-                />
-                <span> / {images.length}</span>
+              {/* Tools & Shortcuts */}
+              <div className={styles.sidebarSection}>
+                <h3 className={styles.sidebarTitle}>Shortcuts</h3>
+                <div className={styles.toolInfo}>
+                  <div className={styles.toolRow}>
+                    <span>Draw box</span>
+                    <span className={styles.keyBadge}>Shift + Drag</span>
+                  </div>
+                  <div className={styles.toolRow}>
+                    <span>Continuous draw</span>
+                    <span className={styles.keyBadge}>Ctrl + Draw</span>
+                  </div>
+                  <div className={styles.toolRow}>
+                    <span>Multi-select</span>
+                    <span className={styles.keyBadge}>Ctrl + Click</span>
+                  </div>
+                  <div className={styles.toolRow}>
+                    <span>Delete selected</span>
+                    <span className={styles.keyBadge}>Delete</span>
+                  </div>
+                  <div className={styles.toolRow}>
+                    <span>Undo / Redo</span>
+                    <span className={styles.keyBadge}>Ctrl+Z / Y</span>
+                  </div>
+                </div>
               </div>
-            )}
+            </div>
 
-            <Button
-              variant="secondary"
-              icon="fi-rr-angle-right"
-              onClick={handleNextClick}
-              disabled={currentImageIndex === images.length - 1}
-            >
-              Next
-            </Button>
-
-            {/* ✅ Show Save button ONLY on last image */}
-            {currentImageIndex === images.length - 1 && (
-              <Button variant="primary" icon="fi-rr-disk" onClick={handleSave}>
-                Save
+            {/* Sidebar Footer */}
+            <div className={styles.sidebarFooter}>
+              <Button
+                variant="danger"
+                icon="fi-rr-trash"
+                onClick={handleDelete}
+                fullWidth
+              >
+                Delete Image
               </Button>
-            )}
-          </div>
+            </div>
+          </aside>
+
+          {/* Right Canvas Workspace */}
+          <section className={styles.mainContent}>
+            <div className={styles.canvasHeader}>
+              <div className={styles.metaChips}>
+                <span className={styles.chip}>
+                  <i className="fi fi-rr-picture" />
+                  <span>
+                    {selectedImage?.filename ||
+                      selectedImage?.image_name ||
+                      'No image selected'}
+                  </span>
+                </span>
+                <span className={styles.chip}>
+                  <i className="fi fi-rr-vector" />
+                  <span>
+                    {boundingBoxes.length} object
+                    {boundingBoxes.length === 1 ? '' : 's'}
+                  </span>
+                </span>
+              </div>
+
+              <span
+                className={`${styles.modeBadge} ${drawMode ? styles.modeBadgeActive : ''
+                  }`}
+              >
+                <span className={styles.modeDot} />
+                {drawMode ? 'Draw Mode' : 'View / Edit Mode'}
+              </span>
+            </div>
+
+            <div className={styles.canvas}>
+              <div className={styles.canvasWrapper}>
+                <img
+                  ref={imageRef}
+                  src={selectedImage?.url || selectedImage?.image_url}
+                  crossOrigin="anonymous"
+                  onLoad={() => setImageLoaded(true)}
+                  style={{ display: 'none' }}
+                  alt=""
+                />
+
+                <div className={styles.canvasStage}>
+                  <canvas
+                    ref={canvasRef}
+                    className={styles.annotationCanvas}
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseUp}
+                  />
+                  <div className={styles.zoomControls}>
+                    <button type="button" onClick={zoomIn} title="Zoom in">
+                      +
+                    </button>
+                    <button type="button" onClick={zoomOut} title="Zoom out">
+                      −
+                    </button>
+                    <button type="button" onClick={resetZoom} title="Reset zoom">
+                      <i className="fi fi-rr-refresh"></i>
+                    </button>
+                  </div>
+                </div>
+
+                {!imageLoaded && (
+                  <div className={styles.imageLoader}>
+                    <div className={styles.loaderIcon}>
+                      <i className="fi fi-rr-picture"></i>
+                    </div>
+                    <p className={styles.loaderTitle}>
+                      {selectedImage ? 'Loading image...' : 'No image loaded'}
+                    </p>
+                    <p className={styles.loaderSubtitle}>
+                      {selectedImage
+                        ? 'Preparing annotation canvas and overlays.'
+                        : 'Select a project and status filter to begin.'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.navigation}>
+              <Button
+                variant="secondary"
+                icon="fi-rr-angle-left"
+                onClick={handlePrevClick}
+                disabled={currentImageIndex === 0}
+              >
+                Previous
+              </Button>
+
+              {images.length > 0 && (
+                <div className={styles.imageCounter}>
+                  <input
+                    type="number"
+                    min={1}
+                    max={images.length}
+                    value={inputIndex}
+                    onChange={(e) => setInputIndex(e.target.value)}
+                    onBlur={handleIndexChange}
+                    onKeyDown={(e) => e.key === 'Enter' && handleIndexChange()}
+                    className={styles.indexInput}
+                  />
+                  <span>/ {images.length}</span>
+                </div>
+              )}
+
+              <Button
+                variant="secondary"
+                icon="fi-rr-angle-right"
+                onClick={handleNextClick}
+                disabled={currentImageIndex === images.length - 1}
+              >
+                Next
+              </Button>
+
+              {currentImageIndex === images.length - 1 && (
+                <Button variant="primary" icon="fi-rr-disk" onClick={handleSave}>
+                  Save
+                </Button>
+              )}
+            </div>
+          </section>
         </div>
       </div>
+
       {showDeleteClassModal && (
         <div
           className={styles.modal}
@@ -1331,6 +1388,7 @@ const Annotate = () => {
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>Delete Class</h2>
               <button
+                type="button"
                 className={styles.closeButton}
                 onClick={() => setShowDeleteClassModal(false)}
               >

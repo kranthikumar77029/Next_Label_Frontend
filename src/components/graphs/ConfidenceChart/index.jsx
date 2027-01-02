@@ -53,28 +53,30 @@ function ConfidenceChart({ graphData }) {
 
          <Tooltip
             cursor={{
-              fill: "transparent",      // background color
-              stroke: "#eaedf2",    // border color
-              strokeWidth: 1,
-              radius: 10,            // rounded effect (limited support)
-              opacity: 0.30
-             }}
+              fill: "rgba(49, 87, 213, 0.08)",
+              radius: 6
+            }}
             contentStyle={{
-              background: "transparent",
-              border: "1px solid #eaedf2",
+              background: "#FFFFFF",
+              border: "1px solid #E4E9F2",
               borderRadius: 10,
-              fontSize: 12
-             }}
-              itemStyle={{
-                color: "#ffffff"
-              }}
-              labelStyle={{
-                color: "#ffffff"
-              }}
-              // wrapperClassName={styles.tooltipBox}
-              formatter={(value) => `${value.toLocaleString()} detections`}
-              labelFormatter={(label) => `Confidence ${label}`}
-            />
+              padding: "10px 14px",
+              boxShadow: "0 10px 24px rgba(23, 37, 84, 0.10), 0 2px 6px rgba(23, 37, 84, 0.05)",
+              fontSize: 12.5,
+              color: "#25324B"
+            }}
+            itemStyle={{
+              color: "#25324B",
+              fontWeight: 500
+            }}
+            labelStyle={{
+              color: "#172554",
+              fontWeight: 600,
+              marginBottom: 4
+            }}
+            formatter={(value) => `${value.toLocaleString()} detections`}
+            labelFormatter={(label) => `Confidence ${label}`}
+          />
           <ReferenceLine x="0.60" className={styles.referenceLine} />
           <Bar dataKey="count" radius={[4, 4, 0, 0]} background={false}>
             {data.map((d, i) => {

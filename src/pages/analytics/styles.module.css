@@ -1,102 +1,503 @@
 .container {
-  background: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  transition: all var(--transition-fast);
-  display: flex;
-  gap: 30px;
-  align-items: flex-end;
-}
-
-.field {
-  flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-.label {
-  /* font-weight: 600; */
-  margin-bottom: 8px;
-}
-
-.slider {
+  gap: 24px;
   width: 100%;
+  max-width: 1440px;
+  padding-bottom: 32px;
 }
 
-.confidenceText {
-  margin-top: 6px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+.heroActions {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-.kpiRow {
+
+.selectorWrap {
+  min-width: 240px;
+  max-width: 340px;
+}
+
+/* =========================
+   Summary KPI Grid
+   ========================= */
+.kpiGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
-/* custom card style for this page */
-.insightKpiCard {
+.kpiCard {
   background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: 20px 22px;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   box-shadow: var(--shadow-xs);
-  transition: all var(--transition-fast);
-  min-width: 220px;
+  transition: border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-.insightKpiCard:hover {
-  border-color: var(--color-primary);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
-.graphContainer{
-  margin-top: 30px;
-}
-.graphTabs{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-bottom:20px;
+.kpiCard:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
-.graphTabs button{
-  padding:8px 16px;
-  border-radius:20px;
-  border:1px solid var(--color-border);
-  background:transparent;
-  cursor:pointer;
-  color:var(--color-text-secondary);
+.kpiContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kpiLabel {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpiValue {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-heading);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiSubtext {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+}
+
+.kpiIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.kpiPrimary {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.kpiAccent {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.kpiWarning {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.kpiSuccess {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+/* =========================
+   Charts Workspace Card
+   ========================= */
+.workspaceCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.workspaceHeader {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sectionIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.sectionIconCompare {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.sectionTitle {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--color-heading);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sectionSubtitle {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  margin: 2px 0 0;
+}
+
+.headerControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.modePillCompare {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+/* View Switcher (Focus / All) */
+.layoutToggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  gap: 2px;
+}
+
+.layoutBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.layoutBtnActive {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* =========================
+   Graph Tabs Strip
+   ========================= */
+.tabsBar {
+  padding: 12px 22px;
+  background: var(--color-background-secondary);
+  border-bottom: 1px solid var(--color-border-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.tabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.tabBtn:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-heading);
+}
+
+.tabBtn i {
+  font-size: 13px;
 }
 
 .activeTab {
-  background-color: var(--color-primary) !important;
-  border-color: var(--color-primary) !important;
-  color: #ffffff !important;
-}
-.graphBox{
-  background:var(--color-surface);
-  padding:20px;
-  border-radius:14px;
-  border:1px solid var(--color-border);
-}
-.graphContainer {
-  margin-top: 35px;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: var(--shadow-glow);
 }
 
+.activeTab:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: #FFFFFF;
+}
 
-/* ===== GRAPH TABS ===== */
+/* =========================
+   Single Focus Chart View
+   ========================= */
+.chartBody {
+  padding: 22px;
+  background: var(--color-surface);
+}
 
-.graphTabs {
+.chartHeading {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
   margin-bottom: 18px;
+  flex-wrap: wrap;
 }
-.compareHeader {
+
+.chartTitleWrap {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;   /* gap from above container */
-  margin-bottom: 8px;
+  align-items: center;
+  gap: 11px;
+}
+
+.chartIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.chartTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-heading);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.chartDesc {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  margin: 2px 0 0;
+}
+
+.chartCanvas {
+  width: 100%;
+  min-height: 360px;
+  overflow-x: auto;
+}
+
+/* =========================
+   All Charts Grid View
+   ========================= */
+.allChartsBody {
+  padding: 20px 22px;
+  background: var(--color-background-secondary);
+}
+
+.chartsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.miniChartCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.miniChartCard:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.miniChartHeader {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.miniChartTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.miniChartTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-heading);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.miniChartDesc {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+  margin: 2px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expandChartBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.expandChartBtn:hover {
+  background: var(--color-primary-light);
+  border-color: rgba(49, 87, 213, 0.25);
+  color: var(--color-primary);
+}
+
+.miniChartCanvas {
+  padding: 14px 12px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* =========================
+   Empty State
+   ========================= */
+.emptyState {
+  padding: 56px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-surface);
+}
+
+.emptyIconWrap {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.emptyTitle {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.emptySubtitle {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  max-width: 380px;
+}
+
+/* =========================
+   Responsive Breakpoints
+   ========================= */
+@media (max-width: 1200px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chartsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .workspaceHeader {
+    padding: 16px;
+  }
+
+  .tabsBar {
+    padding: 12px 16px;
+  }
+
+  .chartBody,
+  .allChartsBody {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
 }

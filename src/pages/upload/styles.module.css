@@ -317,6 +317,8 @@
   box-shadow: none !important;
 }
 
+
+
 .clearSearchBtn {
   background: transparent;
   border: none;
@@ -522,6 +524,7 @@
 }
 
 @media (max-width: 768px) {
+
   .pageIntro,
   .assignmentBar {
     padding: 18px 20px;
